@@ -47,7 +47,9 @@ test('reproduce en modo adaptativo y cambia de calidad', async ({ page }, info) 
   const limpio = (t) => t.replace(/(api_?key|token)([=:"\s]+)[^&\s"]+/gi, '$1$2***');
   page.on('console', (m) => registro.push(limpio(`[${m.type()}] ${m.text()}`).slice(0, 300)));
   page.on('pageerror', (e) => registro.push(limpio(`[pageerror] ${e.message}`)));
-  page.on('response', (r) => { if (r.status() >= 400) registro.push(`[http ${r.status()}] ${new URL(r.url()).pathname}`); });
+  const t0 = Date.now(), corto = (u) => { try { const x = new URL(u); return x.pathname + ' ' + [...x.searchParams.keys()].filter((k) => !/key|token/i.test(k)).map((k) => k + '=' + x.searchParams.get(k).slice(0, 40)).join('&').slice(0, 200); } catch { return u.slice(0, 80); } };
+  page.on('response', (r) => { if (/videos|PlaybackInfo|\.m3u8|blob:/i.test(r.url()) || r.status() >= 400) registro.push(`[${Date.now() - t0}ms http ${r.status()}] ${corto(r.url())}`); });
+  page.on('requestfailed', (q) => registro.push(`[${Date.now() - t0}ms fallo ${q.failure() && q.failure().errorText}] ${corto(q.url())}`));
   const estado = () => page.evaluate(() => ({ modo: actual && actual.modo, niveles: hls && hls.levels && hls.levels.map((l) => `${l.height}p ${l.codecSet || l.videoCodec || ''}`),
     t: v.currentTime, alto: v.videoHeight, error: v.error && v.error.code }));
   try {
@@ -66,6 +68,7 @@ test('reproduce en modo adaptativo y cambia de calidad', async ({ page }, info) 
   await page.waitForTimeout(3000);
   expect(await page.evaluate(() => v.currentTime)).toBeGreaterThan(antes);
   } catch (e) {
+    console.log('Fallo en:', String(e.message).split('\n')[0]);
     console.log('Estado del reproductor:', JSON.stringify(await estado().catch(() => null)));
     console.log(registro.join('\n'));
     throw e;
