@@ -35,13 +35,16 @@ test('reproduce en modo adaptativo y cambia de calidad', async ({ page }, info) 
   const id = await page.evaluate(async () => {
     // en los listados Emby no siempre junta las versiones: se mira la ficha de cada película
     const r = await api(`/Users/${ses.user}/Items?Recursive=true&IncludeItemTypes=Movie&Limit=50`);
+    // la que tenga más versiones que este navegador sepa descodificar (Chromium de CI no tiene HEVC)
+    let mejor = null, n = 0;
     for (const x of r.Items) {
       const d = await api(`/Users/${ses.user}/Items/${x.Id}`);
-      if ((d.MediaSources || []).length > 1) return d.Id;
+      const l = d.MediaSources || [], ok = versionesReproducibles(l).filter((m) => codecsVideo().split(',').includes(codecVid(m))).length;
+      if (l.length > 1 && ok > n) { mejor = d.Id; n = ok; }
     }
-    return null;
+    return mejor;
   });
-  test.skip(!id, 'La cuenta no ve ningún título con varias versiones');
+  test.skip(!id, 'La cuenta no ve ningún título con varias versiones que este navegador pueda descodificar');
   const registro = [];
   // los registros de CI son públicos: nunca dejar el token de sesión
   const limpio = (t) => t.replace(/(api_?key|token)([=:"\s]+)[^&\s"]+/gi, '$1$2***');

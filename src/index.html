@@ -807,7 +807,12 @@ function cargar(url,desde,eshls,desdeEmby){
   $('eq').textContent=desdeEmby?(h>=2000?'4K':h+'p')+' · Original':(hls.autoLevelEnabled?'Auto · ':'')+(h>=2000?'4K':h+'p');panel()});
  hls.on(Hls.Events.AUDIO_TRACK_SWITCHED,panel);
  hls.on(Hls.Events.FRAG_LOADED,()=>{$('ebw').textContent=(hls.bandwidthEstimate/1e6).toFixed(0)+' Mb/s'});
- hls.on(Hls.Events.ERROR,(e,d)=>{if(!d.fatal)return;if(d.type==='networkError')setTimeout(()=>hls&&hls.startLoad(),1000);else if(d.type==='mediaError')hls.recoverMediaError();else{aviso('No se pudo reproducir');history.back()}});
+ let fallosMedia=0;
+ hls.on(Hls.Events.ERROR,(e,d)=>{if(!d.fatal)return;
+  if(d.details==='manifestIncompatibleCodecsError'){aviso('Este aparato no puede reproducir el formato de este título');history.back();return}
+  if(d.type==='networkError')setTimeout(()=>hls&&hls.startLoad(),1000);
+  else if(d.type==='mediaError'&&++fallosMedia<=2)hls.recoverMediaError();
+  else{aviso('No se pudo reproducir');history.back()}});
 }
 /* subtítulos (texto de Emby como WebVTT; los forzados en castellano se activan solos) */
 function ponerSubs(){
