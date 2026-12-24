@@ -5,7 +5,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 ## [0.8.0] - 2026-12-24
 
 ### Añadido
-- **Miniaturas al buscar.** Al pasar por la barra de tiempo aparece la imagen de ese momento: con Emby lee su archivo BIF y con Jellyfin sus mosaicos «trickplay». Solo si el servidor las ha generado (en Emby: «Miniaturas de vista previa» de la biblioteca; en Jellyfin: tarea «Generar imágenes trickplay»).
+- **Memoria por serie.** Si en un episodio cambias el audio (por ejemplo a versión original) o los subtítulos, el resto de episodios de esa serie empiezan igual. Cada serie recuerda lo suyo; las películas siguen la preferencia general.
+- **Miniaturas al buscar.** Al pasar por la barra de tiempo aparece la imagen de ese momento: con Emby lee su archivo BIF y con Jellyfin sus mosaicos «trickplay». Solo si el servidor las ha generado (en Emby: «Miniaturas de vista previa» de la biblioteca; en Jellyfin: tarea «Generar imágenes trickplay»). También al saltar con las flechas o el mando.
 - **`tools/preparar-versiones.mjs`** (`npm run versiones`): crea las versiones 1080p/720p/480p de una película con los fotogramas clave en los mismos instantes que el original, sin recodificarlo: copia todos sus fotogramas clave, así cualquier servidor trocea las versiones igual. Copia audio y subtítulos, y admite codificación por gráfica.
 
 ## [0.7.1] - 2026-12-24
