@@ -372,7 +372,7 @@ const ICO={play:S('M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6
  pc:S('M7 14H5v5h5v-2H7v-3Zm-2-4h2V7h3V5H5v5Zm12 7h-3v2h5v-5h-2v3ZM14 5v2h3v3h2V5h-5Z')};
 [['pcX','izq'],['volver','izq'],['atras','atras'],['alante','alante'],['bSig','sig'],['ajustes','ajustes'],['pip','pip'],['pc','pc'],['bBuscar','lupa'],['lupa','lupa']].forEach(([i,n])=>$(i).innerHTML=ICO[n]);
 $('hPlay').innerHTML=ICO.play+'<span>Reproducir</span>';$('hInfo').innerHTML=ICO.info+'Más información';
-const VERSION='0.6.0',CFG=window.PROTEO||{},SERVIDORES=CFG.servers||[];
+const VERSION='0.7.0',CFG=window.PROTEO||{},SERVIDORES=CFG.servers||[];
 const UA=navigator.userAgent,esIOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const APARATO=esIOS?'iPhone/iPad':/Android/.test(UA)?'Android':/Tizen|Web0S|webOS|SmartTV/i.test(UA)?'Smart TV':'Navegador';
 const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
@@ -930,6 +930,11 @@ function panel(){
  (hls.allAudioTracks||hls.audioTracks).forEach(t=>{const cod={eac3:'ec-3',ac3:'ac-3',aac:'mp4a.40.2'}[t.groupId],okA=!cod||MediaSource.isTypeSupported(`audio/mp4;codecs="${cod}"`);
   pa.appendChild(btn(`<span>${esc(t.name.replace('Castellano ',''))}${okA?'':' <small>no compatible aquí</small>'}</span>`,act&&act.name===t.name,()=>{if(hls.setAudioOption)hls.setAudioOption({name:t.name,groupId:t.groupId});else hls.audioTrack=hls.audioTracks.findIndex(x=>x.name===t.name);aviso(t.name)},!okA))});
 }
+/* mando: centra en vertical con la ventana y en horizontal con la fila, por separado
+   (en Android TV un scrollIntoView suave en la fila cancelaba el desplazamiento vertical) */
+function verFoco(el){const r=el.getBoundingClientRect();scrollTo({top:Math.max(0,scrollY+r.top-(innerHeight-r.height)/2),behavior:'smooth'});
+ const c=el.closest('.carril');if(!c)return;const cr=c.getBoundingClientRect();
+ if(r.left<cr.left+8||r.right>cr.right-8)c.scrollTo({left:c.scrollLeft+r.left-cr.left-(cr.width-r.width)/2,behavior:'smooth'})}
 function pintaCalidad(pq,btn){
  const vis=new Map();hls.levels.forEach((l,i)=>{if(!vis.has(l.height))vis.set(l.height,i)});
  const cur=hls.levels[hls.currentLevel]&&hls.levels[hls.currentLevel].height;
@@ -955,10 +960,12 @@ addEventListener('keydown',e=>{
   if(hz&&Math.abs(y)>r.height*.6)continue;
   const d=hz?Math.abs(x):Math.abs(y)+Math.abs(x)*.6;if(d<dm){dm=d;mejor=b}}
  if(mejor){e.preventDefault();mejor.focus({preventScroll:true});
-  if(raiz===$('app')&&mejor.closest('#hero'))scrollTo({top:0,behavior:'smooth'});else mejor.scrollIntoView({block:'center',inline:'nearest',behavior:'smooth'})}
+  if(raiz===$('app')&&mejor.closest('#hero'))scrollTo({top:0,behavior:'smooth'});else if(raiz===$('app'))verFoco(mejor);else mejor.scrollIntoView({block:'center',inline:'nearest',behavior:'smooth'})}
 });
 pintaSrv();pintaCuentas();
 if(ses)arrancar().catch(()=>{$('app').hidden=true;$('acceso').hidden=false});else{$('acceso').hidden=false;$('usr').focus()}
+/* app nativa: el botón atrás del móvil o del mando recorre el historial (cierra reproductor, ficha…) y solo sale al llegar al principio */
+if(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App){const N=Capacitor.Plugins.App;N.addListener('backButton',()=>{const e=history.state;if(e&&(e.f||e.r||(e.v&&e.v!=='inicio')))history.back();else N.exitApp()})}
 /* la caché offline solo en la web; en la app nativa sobra y bloquea los servidores http */
 if('serviceWorker' in navigator){if(window.Capacitor)navigator.serviceWorker.getRegistrations().then(l=>l.forEach(r=>r.unregister()));else navigator.serviceWorker.register('sw.js').catch(()=>{})}
 </script>
