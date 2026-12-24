@@ -55,6 +55,17 @@ export function responder(metodo, url, cuerpo, { jellyfin = false } = {}) {
     const it = pelis.find((x) => x.Id === uno[1]);
     return json(jellyfin && it ? { ...it, Trickplay: { v1080: { 320: { Width: 320, Height: 180, TileWidth: 10, TileHeight: 10, ThumbnailCount: 600, Interval: 10000 } } } } : it);
   }
+  if (/\/Genres$/.test(p)) return json({ Items: [{ Name: 'Drama' }, { Name: 'Aventura' }, { Name: 'Fantasía' }] });
+  const tipos = url.searchParams.get('IncludeItemTypes');
+  if (tipos === 'BoxSet') return json({ Items: [{ Id: 'c1', Name: 'Saga del Mar', Type: 'BoxSet', ImageTags: { Primary: 'a' } }], TotalRecordCount: 1 });
+  if (url.searchParams.get('ParentId') === 'c1') return json({ Items: [pelis[1], pelis[2]], TotalRecordCount: 2 });
+  if (/\/Items$/.test(p) && url.searchParams.get('SortBy') && tipos === 'Movie' && url.searchParams.has('StartIndex')) {
+    let l = pelis.slice();
+    const g = url.searchParams.get('Genres'); if (g) l = l.filter((x) => x.Genres.includes(g));
+    if (url.searchParams.get('IsPlayed') === 'false') l = l.filter((x) => !x.UserData.Played);
+    if (url.searchParams.get('SortBy') === 'SortName') l.sort((x, y) => x.Name.localeCompare(y.Name));
+    return json({ Items: l, TotalRecordCount: l.length });
+  }
   if (/Items|Latest|NextUp|Resume|Similar/.test(p)) {
     const lista = url.searchParams.get('Filters')?.includes('IsResumable') || p.includes('Resume') ? [pelis[1]] : pelis;
     return p.endsWith('/Latest') ? json(lista) : json({ Items: lista, TotalRecordCount: lista.length });

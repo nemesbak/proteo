@@ -2,6 +2,12 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado [semántico](https://semver.org/lang/es/).
 
+## [0.10.0] - 2026-12-25
+
+### Añadido
+- **Explorar**: todo el catálogo en una rejilla. Se elige qué ver (películas, series, colecciones o listas), el género y el orden (recientes, A-Z, más nuevas, mejor valoradas o al azar), y hay un interruptor para ver solo lo que no has visto. Carga por páginas de 60 mientras bajas, así que aguanta bibliotecas de miles de títulos.
+- Las colecciones y las listas de reproducción se abren como una página propia, también por páginas, y «atrás» devuelve a Explorar con los filtros como estaban.
+
 ## [0.9.1] - 2026-12-25
 
 ### Mejorado

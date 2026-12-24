@@ -167,3 +167,28 @@ test('reproductor: mandos al estilo Netflix y efectos de salto y pausa', async (
   await page.waitForTimeout(300);
   await page.screenshot({ path: `test-results/reproductor-panel-${info.project.name}.png` });
 });
+
+test('explorar: filtra por género, ordena, oculta lo visto y abre colecciones', async ({ page }) => {
+  await montar(page, {});
+  await entrar(page);
+  await expect(page.locator('#app')).toBeVisible();
+  await page.evaluate(() => ver('explorar'));
+  const titulos = () => page.locator('#rejilla .c').evaluateAll((l) => l.map((b) => b.getAttribute('aria-label')));
+  await expect(page.locator('#rejilla .c')).toHaveCount(3);
+  await page.screenshot({ path: `test-results/explorar-${test.info().project.name}.png` });
+  await page.locator('#xOrden').selectOption('SortName|Ascending');
+  await expect.poll(titulos).toEqual(['Hora Azul', 'La Tormenta', 'Mar de Fondo']);
+  await page.locator('#xGen').selectOption('Drama');
+  await expect.poll(titulos).toEqual(['La Tormenta']);
+  await page.locator('#xGen').selectOption('');
+  await page.locator('.interr').click();
+  await expect.poll(titulos).toEqual(['La Tormenta', 'Mar de Fondo']);
+  await page.locator('#xTipo').selectOption('BoxSet');
+  await expect(page.locator('#xGen')).toBeHidden();
+  await page.locator('#rejilla .c').first().click();
+  await expect(page.locator('#pTit')).toHaveText('Saga del Mar');
+  await expect.poll(titulos).toEqual(['Mar de Fondo', 'Hora Azul']);
+  await page.goBack();
+  await expect(page.locator('#pTit')).toHaveText('Explorar');
+  await expect(page.locator('#filtros')).toBeVisible();
+});
