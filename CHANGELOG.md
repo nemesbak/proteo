@@ -2,6 +2,24 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado [semántico](https://semver.org/lang/es/).
 
+## [0.9.1] - 2026-12-25
+
+### Mejorado
+- **Menos consumo en teles y móviles modestos**: fuera todos los desenfoques de fondo (`backdrop-filter`), que son de lo más caro de dibujar encima del vídeo; los paneles usan fondos casi opacos y se ven igual.
+- La barra de progreso se mueve con escalados en vez de cambiar tamaños, y no se redibuja mientras los mandos están ocultos.
+- Las tarjetas que cargan laten con opacidad en vez de repintar un degradado.
+- `npm run medir`: mide fotogramas y CPU de la portada y el reproductor con la CPU frenada ×6.
+
+## [0.9.0] - 2026-12-25
+
+### Cambiado
+- **Reproductor al estilo Netflix**: barra con el tiempo restante a la derecha; debajo, reproducir, ±10 s y volumen a la izquierda, y siguiente, audio/subtítulos y pantalla completa a la derecha. Ya no hay botones encima de la imagen.
+- Arriba solo quedan volver y el título; la calidad en uso y la red se ven en el panel de ajustes.
+- El volumen se despliega al pasar el ratón.
+
+### Añadido
+- Efectos cortos (unos 200 ms): los mandos aparecen deslizándose, un icono confirma la pausa, una onda marca cada salto de 10 s (también con doble toque en el móvil) y el panel de ajustes entra suave. Se desactivan si el sistema pide reducir el movimiento.
+
 ## [0.8.2] - 2026-12-24
 
 ### Arreglado

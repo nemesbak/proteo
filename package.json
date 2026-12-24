@@ -1,6 +1,6 @@
 {
   "name": "proteo",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "private": true,
   "description": "Cliente adaptativo para Emby y Jellyfin",
   "license": "MIT",
@@ -11,6 +11,7 @@
     "falso": "node tests/falso.mjs",
     "android": "cap sync android && cd android && gradlew assembleDebug",
     "versiones": "node tools/preparar-versiones.mjs",
+    "medir": "playwright test -c tests/medir.config.js",
     "test:herramientas": "node --test tests/versiones.test.mjs"
   },
   "devDependencies": {
