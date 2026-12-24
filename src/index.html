@@ -392,7 +392,7 @@ const ICO={play:S('M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6
  pc:S('M7 14H5v5h5v-2H7v-3Zm-2-4h2V7h3V5H5v5Zm12 7h-3v2h5v-5h-2v3ZM14 5v2h3v3h2V5h-5Z')};
 [['pcX','izq'],['volver','izq'],['atras','atras'],['alante','alante'],['bSig','sig'],['ajustes','ajustes'],['pip','pip'],['pc','pc'],['bBuscar','lupa'],['lupa','lupa']].forEach(([i,n])=>$(i).innerHTML=ICO[n]);
 $('hPlay').innerHTML=ICO.play+'<span>Reproducir</span>';$('hInfo').innerHTML=ICO.info+'Más información';
-const VERSION='0.8.1',CFG=window.PROTEO||{},SERVIDORES=CFG.servers||[];
+const VERSION='0.8.2',CFG=window.PROTEO||{},SERVIDORES=CFG.servers||[];
 const UA=navigator.userAgent,esIOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const APARATO=esIOS?'iPhone/iPad':/Android/.test(UA)?'Android':/Tizen|Web0S|webOS|SmartTV/i.test(UA)?'Smart TV':'Navegador';
 const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);

@@ -2,6 +2,15 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado [semántico](https://semver.org/lang/es/).
 
+## [0.8.2] - 2026-12-24
+
+### Arreglado
+- **Aparatos sin HEVC** (muchos móviles, teles antiguas, navegadores sin aceleración): Proteo intentaba la versión 4K en HEVC y el vídeo se quedaba parado. Ahora solo usa las versiones que el aparato sabe descodificar y, si no hay ninguna, avisa en vez de quedarse esperando.
+- Los errores de reproducción ya no se reintentan sin fin: dos intentos y aviso.
+
+### Pruebas
+- Las pruebas nocturnas contra un Emby y un Jellyfin reales ya están activas: entran, reproducen en modo adaptativo, cambian de calidad y comprueban las miniaturas. Los registros públicos tapan cualquier token.
+
 ## [0.8.1] - 2026-12-24
 
 ### Arreglado
