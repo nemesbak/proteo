@@ -33,11 +33,24 @@ test('reproduce en modo adaptativo y cambia de calidad', async ({ page }, info) 
   await entrar(page);
   // busca un título con varias versiones entre lo que ve la cuenta
   const id = await page.evaluate(async () => {
-    const r = await api(`/Users/${ses.user}/Items?Recursive=true&IncludeItemTypes=Movie&Fields=MediaSources&Limit=200`);
-    const it = r.Items.find((x) => (x.MediaSources || []).length > 1);
-    return it && it.Id;
+    // en los listados Emby no siempre junta las versiones: se mira la ficha de cada película
+    const r = await api(`/Users/${ses.user}/Items?Recursive=true&IncludeItemTypes=Movie&Limit=50`);
+    for (const x of r.Items) {
+      const d = await api(`/Users/${ses.user}/Items/${x.Id}`);
+      if ((d.MediaSources || []).length > 1) return d.Id;
+    }
+    return null;
   });
   test.skip(!id, 'La cuenta no ve ningún título con varias versiones');
+  const registro = [];
+  // los registros de CI son públicos: nunca dejar el token de sesión
+  const limpio = (t) => t.replace(/(api_?key|token)([=:"\s]+)[^&\s"]+/gi, '$1$2***');
+  page.on('console', (m) => registro.push(limpio(`[${m.type()}] ${m.text()}`).slice(0, 300)));
+  page.on('pageerror', (e) => registro.push(limpio(`[pageerror] ${e.message}`)));
+  page.on('response', (r) => { if (r.status() >= 400) registro.push(`[http ${r.status()}] ${new URL(r.url()).pathname}`); });
+  const estado = () => page.evaluate(() => ({ modo: actual && actual.modo, niveles: hls && hls.levels && hls.levels.map((l) => `${l.height}p ${l.codecSet || l.videoCodec || ''}`),
+    t: v.currentTime, alto: v.videoHeight, error: v.error && v.error.code }));
+  try {
   await page.evaluate(async (id) => { reproducir(await api(`/Users/${ses.user}/Items/${id}`)); }, id);
   await page.waitForFunction(() => typeof hls !== 'undefined' && hls && hls.levels && hls.levels.length > 1, null, { timeout: 30_000 });
   await page.evaluate(() => { v.muted = true; return v.play(); });
@@ -48,6 +61,12 @@ test('reproduce en modo adaptativo y cambia de calidad', async ({ page }, info) 
   const antes = await page.evaluate(() => v.currentTime);
   await page.waitForTimeout(3000);
   expect(await page.evaluate(() => v.currentTime)).toBeGreaterThan(antes);
-  await page.goBack(); // cierra el reproductor y avisa al servidor
-  await page.waitForTimeout(1500);
+  } catch (e) {
+    console.log('Estado del reproductor:', JSON.stringify(await estado().catch(() => null)));
+    console.log(registro.join('\n'));
+    throw e;
+  } finally {
+    await page.goBack().catch(() => {}); // cierra el reproductor y avisa al servidor
+    await page.waitForTimeout(1500);
+  }
 });
