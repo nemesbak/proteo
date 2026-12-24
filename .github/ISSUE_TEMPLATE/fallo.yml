@@ -1,0 +1,40 @@
+name: Algo no funciona
+description: Cuéntanos qué ha fallado para poder arreglarlo
+labels: [fallo]
+body:
+  - type: textarea
+    id: que
+    attributes:
+      label: ¿Qué ha pasado?
+      description: Lo que esperabas y lo que ocurrió en su lugar.
+    validations:
+      required: true
+  - type: dropdown
+    id: servidor
+    attributes:
+      label: Servidor
+      options: [Emby, Jellyfin, Los dos]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión del servidor
+      placeholder: p. ej. Jellyfin 10.11.2 o Emby 4.9.1
+  - type: input
+    id: aparato
+    attributes:
+      label: Aparato y navegador
+      placeholder: p. ej. Chrome 131 en Windows, Safari en iPhone 15, Android TV
+    validations:
+      required: true
+  - type: textarea
+    id: archivo
+    attributes:
+      label: Si es al reproducir, ¿qué archivo era?
+      description: Códec de vídeo y audio, resolución, si tiene varias versiones… (la información técnica del servidor sirve)
+  - type: textarea
+    id: consola
+    attributes:
+      label: Errores de la consola (F12)
+      render: text

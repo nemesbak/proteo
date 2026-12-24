@@ -1,0 +1,15 @@
+name: Tengo una idea
+description: Propón algo que haría Proteo mejor
+labels: [idea]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: ¿Qué echas en falta?
+      description: Cuéntalo desde el uso, no desde la solución. «Cuando vuelvo a una serie no sé por dónde iba» es mejor que «añadir un botón X».
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: ¿Cómo te lo imaginas?
