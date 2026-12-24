@@ -917,7 +917,8 @@ function pintaLinea(){const d=durReal();if(!d||arrastrando)return;const t=tiempo
 pintaPP();pintaVol();
 const alternar=()=>{v.paused?v.play().catch(()=>{}):v.pause()};
 function irA(t){const d=durReal();v.currentTime=Math.max(0,Math.min(d-1,t))}
-const saltar=s=>{irA(tiempoReal()+s);aviso((s>0?'+':'−')+Math.abs(s)+' s');despertar()};
+let tMini;const saltar=s=>{const t=Math.max(0,tiempoReal()+s);irA(t);aviso((s>0?'+':'−')+Math.abs(s)+' s');despertar();
+ if(actual&&actual.mini){miniEn(t);clearTimeout(tMini);tMini=setTimeout(()=>{if(!arrastrando)$('mini').hidden=true},1200)}};
 $('pp').onclick=alternar;$('atras').onclick=()=>saltar(-10);$('alante').onclick=()=>saltar(10);$('volver').onclick=()=>history.back();
 $('mute').onclick=()=>{v.muted=!v.muted};$('vol').oninput=e=>{v.volume=+e.target.value;v.muted=false};
 $('pc').onclick=()=>{if(esIOS&&v.webkitEnterFullscreen)return v.webkitEnterFullscreen();document.fullscreenElement?document.exitFullscreen():rep.requestFullscreen&&rep.requestFullscreen()};
