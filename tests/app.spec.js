@@ -46,6 +46,22 @@ for (const jellyfin of [false, true]) {
       expect(pedidas.some((x) => x.endsWith('/stream'))).toBe(false);
     });
 
+    test('muestra la miniatura al pasar por la barra', async ({ page }, info) => {
+      test.skip(info.project.name !== 'escritorio' || !jellyfin, 'trickplay es de Jellyfin; basta con una pantalla');
+      await entrar(page);
+      await expect(page.locator('#app')).toBeVisible();
+      await page.evaluate(async () => reproducir(await api(`/Users/${ses.user}/Items/p1`)));
+      await page.waitForFunction(() => actual && actual.mini, null, { timeout: 15_000 });
+      await page.evaluate(() => { history.back = () => {}; }); // el vídeo falso no se reproduce: que no se cierre
+      // sin vídeo real la duración sale de la ficha; se fuerza para poder colocar la miniatura
+      await page.evaluate(() => { $('cargando').hidden = true; $('pantCarga').classList.add('fuera'); despertar(); });
+      const caja = await page.locator('#linea').boundingBox();
+      await page.mouse.move(caja.x + 5, caja.y + caja.height / 2);
+      await page.mouse.move(caja.x + caja.width * 0.5, caja.y + caja.height / 2);
+      await expect(page.locator('#mini')).toBeVisible();
+      await expect.poll(() => page.locator('#mini').evaluate((e) => e.style.backgroundImage)).toContain('blob:');
+    });
+
     test('recuerda la sesión al recargar', async ({ page }) => {
       await entrar(page);
       await expect(page.locator('#app')).toBeVisible();

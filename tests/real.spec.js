@@ -66,8 +66,10 @@ test('reproduce en modo adaptativo y cambia de calidad', async ({ page }, info) 
   // miniaturas al buscar: si el servidor las tiene, al pasar por la barra se ve la imagen
   const hayMini = await page.evaluate(() => !!(actual && actual.mini));
   if (hayMini) {
-    const caja = await page.locator('#linea').boundingBox();
-    await page.mouse.move(caja.x + caja.width * 0.5, caja.y + caja.height / 2);
+    const caja = await page.locator('#linea').boundingBox(), x = caja.x + caja.width * 0.5, y = caja.y + caja.height / 2;
+    await page.mouse.move(x - 40, y); // el primer movimiento despierta los controles
+    await page.mouse.move(x, y);
+    console.log('Bajo el ratón:', await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e && (e.id || e.className || e.tagName); }, [x, y]));
     await expect(page.locator('#mini')).toBeVisible();
     await expect.poll(() => page.locator('#mini').evaluate((e) => e.style.backgroundImage)).toContain('blob:');
   }

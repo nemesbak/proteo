@@ -48,8 +48,13 @@ export function responder(metodo, url, cuerpo, { jellyfin = false } = {}) {
   if (/master\.m3u8$/.test(p)) return { status: 200, type: 'application/vnd.apple.mpegurl', body: '#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1000000\nmain.m3u8?MediaSourceId=' + url.searchParams.get('MediaSourceId') + '\n' };
   if (/main\.m3u8$/.test(p)) return { status: 200, type: 'application/vnd.apple.mpegurl', body: '#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:6\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXTINF:6.0,\nseg0.ts\n#EXT-X-ENDLIST\n' };
   if (/\/stream$/.test(p)) return { status: 200, type: 'video/x-matroska', body: '' };
+  // miniaturas «trickplay» de Jellyfin: mosaicos de 10×10, una cada 10 s
+  if (/\/Trickplay\/\d+\/\d+\.jpg$/.test(p)) return { status: 200, type: 'image/svg+xml', body: cartel('tp', 'Thumb') };
   const uno = p.match(/\/Items\/(p\d)$/);
-  if (uno) return json(pelis.find((x) => x.Id === uno[1]));
+  if (uno) {
+    const it = pelis.find((x) => x.Id === uno[1]);
+    return json(jellyfin && it ? { ...it, Trickplay: { v1080: { 320: { Width: 320, Height: 180, TileWidth: 10, TileHeight: 10, ThumbnailCount: 600, Interval: 10000 } } } } : it);
+  }
   if (/Items|Latest|NextUp|Resume|Similar/.test(p)) {
     const lista = url.searchParams.get('Filters')?.includes('IsResumable') || p.includes('Resume') ? [pelis[1]] : pelis;
     return p.endsWith('/Latest') ? json(lista) : json({ Items: lista, TotalRecordCount: lista.length });
