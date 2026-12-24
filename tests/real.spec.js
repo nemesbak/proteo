@@ -1,0 +1,53 @@
+// Pruebas contra un servidor de verdad. Solo se ejecutan si hay credenciales:
+//   PROTEO_SRV=https://tu.servidor PROTEO_USER=... PROTEO_PASS=... npx playwright test real
+// La cuenta debería ver al menos un título con varias versiones (p. ej. 2160p y 1080p).
+import { test, expect } from '@playwright/test';
+
+const { PROTEO_SRV: SRV, PROTEO_USER: USR, PROTEO_PASS: PWD } = process.env;
+test.skip(!SRV || !USR || !PWD, 'Sin credenciales de servidor real');
+test.describe.configure({ mode: 'serial' });
+
+test.beforeEach(async ({ page }) => { await page.route('**/config.js', (r) => r.fulfill({ status: 404 })); });
+
+async function entrar(page) {
+  await page.goto('/');
+  await page.locator('#srv').fill(SRV);
+  await page.locator('#usr').fill(USR);
+  await page.locator('#pwd').fill(PWD);
+  await page.locator('#bEntrar').click();
+  await expect(page.locator('#app')).toBeVisible({ timeout: 20_000 });
+}
+
+test('entra y carga la portada', async ({ page }, info) => {
+  test.skip(info.project.name !== 'escritorio', 'basta con una pantalla');
+  const errores = [];
+  page.on('pageerror', (e) => errores.push(e.message));
+  await entrar(page);
+  await expect(page.locator('.c').first()).toBeVisible({ timeout: 20_000 });
+  expect(errores).toEqual([]);
+});
+
+test('reproduce en modo adaptativo y cambia de calidad', async ({ page }, info) => {
+  test.skip(info.project.name !== 'escritorio', 'basta con una pantalla');
+  test.setTimeout(90_000);
+  await entrar(page);
+  // busca un título con varias versiones entre lo que ve la cuenta
+  const id = await page.evaluate(async () => {
+    const r = await api(`/Users/${ses.user}/Items?Recursive=true&IncludeItemTypes=Movie&Fields=MediaSources&Limit=200`);
+    const it = r.Items.find((x) => (x.MediaSources || []).length > 1);
+    return it && it.Id;
+  });
+  test.skip(!id, 'La cuenta no ve ningún título con varias versiones');
+  await page.evaluate(async (id) => { reproducir(await api(`/Users/${ses.user}/Items/${id}`)); }, id);
+  await page.waitForFunction(() => typeof hls !== 'undefined' && hls && hls.levels && hls.levels.length > 1, null, { timeout: 30_000 });
+  await page.evaluate(() => { v.muted = true; return v.play(); });
+  await page.waitForFunction(() => v.currentTime > 3, null, { timeout: 30_000 });
+  // cambio manual a la calidad más baja: tiene que notarse en pocos segundos
+  const baja = await page.evaluate(() => { const hs = hls.levels.map((l) => l.height); hls.currentLevel = hs.indexOf(Math.min(...hs)); return Math.min(...hs); });
+  await page.waitForFunction((h) => v.videoHeight === h, baja, { timeout: 20_000 });
+  const antes = await page.evaluate(() => v.currentTime);
+  await page.waitForTimeout(3000);
+  expect(await page.evaluate(() => v.currentTime)).toBeGreaterThan(antes);
+  await page.goBack(); // cierra el reproductor y avisa al servidor
+  await page.waitForTimeout(1500);
+});

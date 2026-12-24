@@ -1,0 +1,33 @@
+name: Servidores reales
+
+# Cada noche prueba la app contra un Emby y un Jellyfin de verdad, con una cuenta de pruebas.
+# Configura los secretos PROTEO_EMBY_SRV/USER/PASS y PROTEO_JELLYFIN_SRV/USER/PASS para activarlo.
+on:
+  schedule:
+    - cron: '43 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  real:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        servidor: [EMBY, JELLYFIN]
+    env:
+      PROTEO_SRV: ${{ secrets[format('PROTEO_{0}_SRV', matrix.servidor)] }}
+      PROTEO_USER: ${{ secrets[format('PROTEO_{0}_USER', matrix.servidor)] }}
+      PROTEO_PASS: ${{ secrets[format('PROTEO_{0}_PASS', matrix.servidor)] }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test real --project=escritorio

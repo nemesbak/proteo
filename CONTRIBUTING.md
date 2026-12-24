@@ -22,7 +22,13 @@ npm test
 
 Las pruebas usan un servidor Emby/Jellyfin simulado (`tests/servidor-falso.js`). Si tu cambio toca una llamada nueva a la API, añádela allí.
 
-Si tocas la reproducción, pruébala también contra un servidor real e indícalo en el pull request.
+Si tocas la reproducción, pruébala también contra un servidor real e indícalo en el pull request. Hay pruebas preparadas para eso:
+
+```bash
+PROTEO_SRV=https://tu.servidor PROTEO_USER=usuario PROTEO_PASS=contraseña npx playwright test real
+```
+
+Usa una cuenta de pruebas que vea al menos un título con varias versiones. En el repositorio, el flujo «Servidores reales» las ejecuta cada noche si están configurados los secretos `PROTEO_EMBY_*` y `PROTEO_JELLYFIN_*`.
 
 ## Commits
 
