@@ -45,6 +45,8 @@ Emby y Jellyfin ya permiten tener [varias versiones de una misma película](http
 |---|:---:|:---:|
 | Chrome, Edge, Firefox (PC y Mac) | ✅ | ✅ |
 | Android (Chrome) | ✅ | ✅ |
+| **App de Android** (móvil) | ✅ | ✅ |
+| **App de Android TV** (mando) | ✅ | 🧪 |
 | iPhone e iPad (Safari) | ✅ | ❌ una sola versión² |
 | Smart TV con navegador moderno | 🧪 | 🧪 |
 
@@ -59,6 +61,8 @@ Emby y Jellyfin ya permiten tener [varias versiones de una misma película](http
 
 **Ya montado:** abre la [demo](https://nemesbak.github.io/proteo/) y escribe la dirección de tu servidor. Tu servidor tiene que permitir peticiones desde otro dominio (CORS): Jellyfin lo hace por defecto; en Emby depende de la configuración de tu proxy.
 
+**App de Android y Android TV:** descarga la APK de la [última versión](https://github.com/nemesbak/proteo/releases/latest) e instálala. En la tele aparece en el lanzador con su propio banner y se maneja entera con el mando: las flechas mueven el foco, OK abre y «atrás» cierra la ficha o el reproductor antes de salir.
+
 **En tu propio servidor** (recomendado): copia la carpeta `src/` a cualquier web estática, por ejemplo junto a tu Emby o Jellyfin detrás del mismo proxy. Así no hay CORS que configurar.
 
 ```bash
@@ -66,6 +70,8 @@ git clone https://github.com/nemesbak/proteo.git
 cd proteo
 npm install
 npm start          # http://localhost:4173
+npm run falso      # servidor Emby simulado en :8097 (contraseña «buena»)
+npm run android    # compila la APK (necesita el SDK de Android y JDK 21)
 ```
 
 ### Preconfigurarlo para tu gente
@@ -119,7 +125,6 @@ Así el servidor no tiene que preparar nada ni gastar CPU en vídeo: solo empaqu
 
 Las ideas grandes viven en los [issues](https://github.com/nemesbak/proteo/issues). Lo próximo:
 
-- App para Android y Android TV con interfaz de mando.
 - Vista previa en la barra de tiempo (miniaturas del servidor).
 - Recordar idioma y subtítulos por serie.
 - Herramienta para generar las versiones alineadas desde el servidor.

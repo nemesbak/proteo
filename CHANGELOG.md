@@ -2,6 +2,18 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado [semántico](https://semver.org/lang/es/).
 
+## [0.7.0] - 2026-12-24
+
+### Añadido
+- App de Android y Android TV (Capacitor): icono y banner propios, barras del sistema oscuras, entrada en el lanzador de la tele.
+- El botón atrás del móvil o del mando cierra el reproductor y la ficha antes de salir de la app.
+- La APK se compila sola en cada cambio y se adjunta a cada versión.
+- `npm run falso`: servidor Emby/Jellyfin simulado para probar a mano.
+
+### Arreglado
+- Con el mando, la fila enfocada queda siempre centrada en pantalla.
+- En Android, las imágenes de servidores `http` de la red local ya no se bloquean.
+
 ## [0.6.0] - 2026-12-24
 
 Primera versión pública con el nombre Proteo.
