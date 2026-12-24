@@ -1,35 +1,53 @@
 // Simula lo justo de la API de Emby o Jellyfin para probar la app sin servidor real.
+// Lo usan las pruebas (montar) y el modo demo local (npm run falso).
 export const SRV = 'http://servidor.test';
 
 const pelis = [
   { Id: 'p1', Name: 'La Tormenta', Type: 'Movie', ProductionYear: 2024, RunTimeTicks: 72e9, Overview: 'Un faro, una noche, un secreto.', Genres: ['Drama'], CommunityRating: 8.1, UserData: { PlaybackPositionTicks: 0, Played: false, IsFavorite: true }, ImageTags: { Primary: 'a' }, BackdropImageTags: ['b'] },
-  { Id: 'p2', Name: 'Mar de Fondo', Type: 'Movie', ProductionYear: 2023, RunTimeTicks: 60e9, Overview: 'Dos hermanos y un barco.', Genres: ['Aventura'], CommunityRating: 7.4, UserData: { PlaybackPositionTicks: 12e9, Played: false }, ImageTags: { Primary: 'a' }, BackdropImageTags: ['b'] }
+  { Id: 'p2', Name: 'Mar de Fondo', Type: 'Movie', ProductionYear: 2023, RunTimeTicks: 60e9, Overview: 'Dos hermanos y un barco.', Genres: ['Aventura'], CommunityRating: 7.4, UserData: { PlaybackPositionTicks: 12e9, Played: false }, ImageTags: { Primary: 'a' }, BackdropImageTags: ['b'] },
+  { Id: 'p3', Name: 'Hora Azul', Type: 'Movie', ProductionYear: 2022, RunTimeTicks: 66e9, Overview: 'Una ciudad que solo existe al amanecer.', Genres: ['Fantasía'], CommunityRating: 7.9, UserData: { PlaybackPositionTicks: 0, Played: true }, ImageTags: { Primary: 'a' }, BackdropImageTags: ['b'] }
 ];
 
-export async function montar(page, { jellyfin = false } = {}) {
-  await page.route(`${SRV}/**`, async (route) => {
-    const url = new URL(route.request().url());
-    const p = url.pathname.replace(/^\/emby/, '');
-    const json = (d) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(d) });
+// Colores para los carteles de prueba (SVG generado, sin imágenes reales)
+const tonos = { p1: ['#1d3557', '#457b9d'], p2: ['#2a9d8f', '#264653'], p3: ['#6d597a', '#e56b6f'] };
+function cartel(id, tipo) {
+  const [a, b] = tonos[id] || ['#333', '#555'];
+  const ancho = tipo === 'Primary' ? 400 : 1280, alto = tipo === 'Primary' ? 600 : 720;
+  const nombre = (pelis.find((x) => x.Id === id) || {}).Name || '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${ancho}" height="${alto}"><defs><linearGradient id="g" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/>${tipo === 'Primary' ? `<text x="50%" y="88%" fill="#fff" font-family="sans-serif" font-size="38" font-weight="700" text-anchor="middle">${nombre}</text>` : ''}</svg>`;
+}
 
-    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*' } });
-    if (p.includes('/Images/')) return route.fulfill({ status: 404, headers: { 'Access-Control-Allow-Origin': '*' } });
-    if (p === '/System/Info/Public') {
-      if (!jellyfin && !url.pathname.startsWith('/emby')) return route.fulfill({ status: 404, headers: { 'Access-Control-Allow-Origin': '*' } });
-      return json({ Id: 'srv1', ServerName: 'Casa', ProductName: jellyfin ? 'Jellyfin Server' : 'Emby Server', Version: '4.9' });
-    }
-    if (p === '/Users/AuthenticateByName') {
-      const cuerpo = JSON.parse(route.request().postData() || '{}');
-      if (cuerpo.Pw !== 'buena') return route.fulfill({ status: 401, headers: { 'Access-Control-Allow-Origin': '*' } });
-      return json({ AccessToken: 't0k3n', User: { Id: 'u1', Name: 'Ana' } });
-    }
-    if (p === '/Users/u1') return json({ Id: 'u1', Name: 'Ana', Policy: {} });
-    if (/\/Views$/.test(p)) return json({ Items: [{ Id: 'lib1', Name: 'Películas', CollectionType: 'movies' }] });
-    if (/\/Items\/p\d$/.test(p)) return json(pelis.find((x) => p.endsWith(x.Id)));
-    if (/Items|Latest|NextUp|Resume|Similar/.test(p)) {
-      const lista = url.searchParams.get('Filters')?.includes('IsResumable') || p.includes('Resume') ? [pelis[1]] : pelis;
-      return p.endsWith('/Latest') ? json(lista) : json({ Items: lista, TotalRecordCount: lista.length });
-    }
-    return json({ Items: [], TotalRecordCount: 0 });
+/** Responde a una petición: devuelve { status, type, body } */
+export function responder(metodo, url, cuerpo, { jellyfin = false } = {}) {
+  const p = url.pathname.replace(/^\/emby/, '');
+  const json = (d) => ({ status: 200, type: 'application/json', body: JSON.stringify(d) });
+  if (metodo === 'OPTIONS') return { status: 204 };
+  const img = p.match(/\/Items\/(\w+)\/Images\/(\w+)/);
+  if (img) return { status: 200, type: 'image/svg+xml', body: cartel(img[1], img[2]) };
+  if (p === '/System/Info/Public') {
+    if (!jellyfin && !url.pathname.startsWith('/emby')) return { status: 404 };
+    return json({ Id: 'srv1', ServerName: 'Casa', ProductName: jellyfin ? 'Jellyfin Server' : 'Emby Server', Version: '4.9' });
+  }
+  if (p === '/Users/AuthenticateByName') {
+    if (JSON.parse(cuerpo || '{}').Pw !== 'buena') return { status: 401 };
+    return json({ AccessToken: 'falso', User: { Id: 'u1', Name: 'Ana' } });
+  }
+  if (p === '/Users/u1') return json({ Id: 'u1', Name: 'Ana', Policy: {} });
+  if (/\/Views$/.test(p)) return json({ Items: [{ Id: 'lib1', Name: 'Películas', CollectionType: 'movies' }] });
+  const uno = p.match(/\/Items\/(p\d)$/);
+  if (uno) return json(pelis.find((x) => x.Id === uno[1]));
+  if (/Items|Latest|NextUp|Resume|Similar/.test(p)) {
+    const lista = url.searchParams.get('Filters')?.includes('IsResumable') || p.includes('Resume') ? [pelis[1]] : pelis;
+    return p.endsWith('/Latest') ? json(lista) : json({ Items: lista, TotalRecordCount: lista.length });
+  }
+  return json({ Items: [], TotalRecordCount: 0 });
+}
+
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*' };
+
+export async function montar(page, opciones = {}) {
+  await page.route(`${SRV}/**`, async (route) => {
+    const r = responder(route.request().method(), new URL(route.request().url()), route.request().postData(), opciones);
+    await route.fulfill({ status: r.status, contentType: r.type, headers: CORS, body: r.body });
   });
 }

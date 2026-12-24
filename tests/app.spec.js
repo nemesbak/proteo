@@ -1,6 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { montar, SRV } from './servidor-falso.js';
 
+// Las pruebas nunca usan el config.js local de quien las ejecuta
+test.beforeEach(async ({ page }) => { await page.route('**/config.js', (r) => r.fulfill({ status: 404 })); });
+
 async function entrar(page, pw = 'buena') {
   await page.goto('/');
   await page.locator('#srv').fill(SRV);
