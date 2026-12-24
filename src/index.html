@@ -258,6 +258,7 @@ header.solido{background:rgba(10,11,15,.86);backdrop-filter:blur(18px) saturate(
 .pista b{position:absolute;top:0;bottom:0;background:rgba(255,255,255,.55);width:2px}
 #bola{position:absolute;left:0;width:14px;height:14px;border-radius:50%;background:var(--acc);transform:translateX(-50%) scale(0);transition:transform .15s}
 .linea:hover #bola,.linea.arrastra #bola,.linea:focus-visible #bola{transform:translateX(-50%) scale(1)}
+#mini{position:absolute;bottom:58px;transform:translateX(-50%);width:240px;aspect-ratio:16/9;border-radius:8px;background:#000 no-repeat;box-shadow:0 0 0 2px rgba(255,255,255,.9),0 10px 30px rgba(0,0,0,.6);pointer-events:none}
 #globo{position:absolute;bottom:26px;transform:translateX(-50%);background:rgba(20,22,29,.95);padding:3px 8px;border-radius:6px;font-size:var(--f-xs);font-variant-numeric:tabular-nums;pointer-events:none}
 .mandos{display:flex;align-items:center;gap:4px;margin-top:4px}
 .tiempo{font-variant-numeric:tabular-nums;font-size:var(--f-s);color:var(--txt2);margin-right:10px}
@@ -349,7 +350,7 @@ header.solido{background:rgba(10,11,15,.86);backdrop-filter:blur(18px) saturate(
    <button class="ico ocultable" id="alante" aria-label="Adelante 10 segundos"></button>
   </div>
   <div class="inf">
-   <div class="linea" id="linea" tabindex="0" role="slider" aria-label="Posición"><div class="pista" id="pista"><i id="cargado"></i><i id="visto"></i></div><span id="bola"></span><span id="globo" hidden></span></div>
+   <div class="linea" id="linea" tabindex="0" role="slider" aria-label="Posición"><div class="pista" id="pista"><i id="cargado"></i><i id="visto"></i></div><span id="bola"></span><span id="mini" hidden></span><span id="globo" hidden></span></div>
    <div class="mandos">
     <span class="tiempo" id="tiempo">0:00 / 0:00</span><span class="esp"></span>
     <button class="ico" id="mute" aria-label="Silenciar"></button><input type="range" id="vol" min="0" max="1" step="0.05" value="1" aria-label="Volumen">
@@ -708,11 +709,11 @@ async function reproducir(it,desde){
  clearTimeout(heroT);$('panel').hidden=true;$('cargando').hidden=true;pantallaCarga(it);$('bSaltar').hidden=true;$('sigEp').hidden=true;despertar();
  $('rtit').textContent=it.SeriesName||it.Name;$('rsub').textContent=it.Type==='Episode'?epTxt(it)+' · '+it.Name:[it.ProductionYear,it.RunTimeTicks&&durTxt(it.RunTimeTicks)].filter(Boolean).join(' · ');
  const yo=actual={it,psid:uid(),ms:null,audio:null,modo:'abr',marcas:{},sig:null,subs:[],sub:-1};
- const [det,sig,seg]=await Promise.all([api(`/Users/${ses.user}/Items/${it.Id}?Fields=Chapters,MediaSources`).catch(()=>({})),it.Type==='Episode'?siguienteEp(it):null,
+ const [det,sig,seg]=await Promise.all([api(`/Users/${ses.user}/Items/${it.Id}?Fields=Chapters,MediaSources,Trickplay`).catch(()=>({})),it.Type==='Episode'?siguienteEp(it):null,
   JF?api(`/MediaSegments/${it.Id}`).catch(()=>null):null]);
  if(seg&&seg.Items){det.Chapters=[];seg.Items.forEach(x=>{if(x.Type==='Intro'){det.Chapters.push({MarkerType:'IntroStart',StartPositionTicks:x.StartTicks},{MarkerType:'IntroEnd',StartPositionTicks:x.EndTicks})}else if(x.Type==='Outro')det.Chapters.push({MarkerType:'CreditsStart',StartPositionTicks:x.StartTicks})})}
  if(actual!==yo)return;
- yo.marcas=marcasDe(det);yo.sig=sig;$('bSig').hidden=!sig;pintaMarcas();
+ yo.marcas=marcasDe(det);yo.sig=sig;$('bSig').hidden=!sig;pintaMarcas();cargarMini(yo,det);
  const t=tmdbDe(it);
  if(it.Type==='Movie'&&t&&abr[t]&&!((det.MediaSources||[]).length>1&&window.Hls&&Hls.isSupported())){yo.subMs=det.MediaSources&&det.MediaSources[0];cargar(new URL(abr[t],location.href).href,desde,true);ponerSubs()}
  else{await emby(it,desde);const m=actual&&actual.ms&&(det.MediaSources||[]).find(x=>x.Id===actual.ms.Id);if(m&&actual===yo){yo.subMs=m;ponerSubs()}}
@@ -817,6 +818,26 @@ function elegirSub(idx,auto){const a=actual;if(!a)return;a.sub=idx;
  for(const tt of v.textTracks)if(![...v.querySelectorAll('track')].some(t=>t.track===tt))tt.mode='disabled';
  if(!auto){const s=a.subs.find(x=>x.Index===idx);localStorage.subPref=s?(s.IsForced?localStorage.subPref||'no':s.Language||'und'):'no';if(!(s&&s.IsForced))guardaPrefSerie(a.it,{s:s?s.Language||'und':'no'})}}
 /* intro, créditos y siguiente episodio */
+/* miniaturas al buscar: BIF de Emby o mosaicos «trickplay» de Jellyfin (si el servidor los ha generado) */
+const blobDe=async u=>{const r=await fetch(EMBY+u,{headers:hdrs()});if(!r.ok)throw new Error(r.status);return r};
+function leerBif(buf){const d=new DataView(buf),m=[0x89,0x42,0x49,0x46];if(m.some((x,i)=>d.getUint8(i)!==x))return null;
+ const n=d.getUint32(12,true),ms=d.getUint32(16,true)||1000,idx=[];for(let i=0;i<=n;i++)idx.push(d.getUint32(64+i*8+4,true));
+ return{n,ms,idx,buf}}
+async function cargarMini(a,det){a.mini=null;$('mini').hidden=true;
+ try{if(JF){const tp=(det&&det.Trickplay)||{},k=tp[a.ms&&a.ms.Id]?a.ms.Id:Object.keys(tp)[0];if(!k)return;
+   const ws=Object.keys(tp[k]).map(Number).sort((x,y)=>Math.abs(x-320)-Math.abs(y-320)),t=tp[k][ws[0]];
+   a.mini={tipo:'jf',src:k,w:ws[0],...t,cache:{}}}
+  else{const ms=a.ms;const r=await blobDe(`/Videos/${a.it.Id}/index.bif?Width=320${ms?'&MediaSourceId='+ms.Id:''}`);if(actual!==a)return;
+   const b=leerBif(await r.arrayBuffer());if(b&&b.n)a.mini={tipo:'bif',...b,cache:{}}}}catch{}}
+async function miniEn(t){const a=actual,m=a&&a.mini,el=$('mini');if(!m){el.hidden=true;return}
+ if(m.tipo==='bif'){const i=Math.min(m.n-1,Math.floor(t*1000/m.ms));if(!m.cache[i])m.cache[i]=URL.createObjectURL(new Blob([m.buf.slice(m.idx[i],m.idx[i+1])],{type:'image/jpeg'}));
+  el.style.backgroundImage=`url(${m.cache[i]})`;el.style.backgroundSize='cover';el.style.backgroundPosition='center'}
+ else{const i=Math.min(m.ThumbnailCount-1,Math.floor(t*1000/m.Interval)),por=m.TileWidth*m.TileHeight,hoja=Math.floor(i/por),c=i%por;
+  if(!m.cache[hoja])m.cache[hoja]=blobDe(`/Videos/${a.it.Id}/Trickplay/${m.w}/${hoja}.jpg?MediaSourceId=${m.src}`).then(r=>r.blob()).then(b=>URL.createObjectURL(b));
+  const u=await m.cache[hoja];if(actual!==a)return;
+  el.style.backgroundImage=`url(${u})`;el.style.backgroundSize=`${m.TileWidth*100}% ${m.TileHeight*100}%`;
+  el.style.backgroundPosition=`${m.TileWidth>1?(c%m.TileWidth)/(m.TileWidth-1)*100:0}% ${m.TileHeight>1?Math.floor(c/m.TileWidth)/(m.TileHeight-1)*100:0}%`}
+ el.style.left=100*t/(durReal()||1)+'%';el.hidden=false}
 function pintaMarcas(){const p=$('pista');p.querySelectorAll('b').forEach(b=>b.remove());const d=(actual&&actual.it.RunTimeTicks||0)/1e7,m=actual&&actual.marcas;if(!d||!m)return;
  [m.fin,m.cred].forEach(t=>{if(t){const b=document.createElement('b');b.style.left=100*t/d+'%';p.appendChild(b)}})}
 let sigT=null;
@@ -906,9 +927,9 @@ const linea=$('linea');
 const posDe=x=>{const r=linea.getBoundingClientRect();return Math.max(0,Math.min(1,(x-r.left)/r.width))*durReal()};
 function marca(t){const p=100*t/(durReal()||1)+'%';$('visto').style.width=p;$('bola').style.left=p;$('tiempo').textContent=hm(t)+' / '+hm(durReal())}
 linea.addEventListener('pointerdown',e=>{linea.setPointerCapture(e.pointerId);arrastrando=true;linea.classList.add('arrastra');marca(posDe(e.clientX))});
-linea.addEventListener('pointermove',e=>{const t=posDe(e.clientX),g=$('globo');g.hidden=false;g.textContent=hm(t);g.style.left=100*t/(durReal()||1)+'%';if(arrastrando)marca(t)});
-linea.addEventListener('pointerleave',()=>{if(!arrastrando)$('globo').hidden=true});
-linea.addEventListener('pointerup',e=>{if(!arrastrando)return;arrastrando=false;linea.classList.remove('arrastra');$('globo').hidden=true;irA(posDe(e.clientX))});
+linea.addEventListener('pointermove',e=>{const t=posDe(e.clientX),g=$('globo');g.hidden=false;g.textContent=hm(t);g.style.left=100*t/(durReal()||1)+'%';miniEn(t);if(arrastrando)marca(t)});
+linea.addEventListener('pointerleave',()=>{if(!arrastrando){$('globo').hidden=true;$('mini').hidden=true}});
+linea.addEventListener('pointerup',e=>{if(!arrastrando)return;arrastrando=false;linea.classList.remove('arrastra');$('globo').hidden=true;$('mini').hidden=true;irA(posDe(e.clientX))});
 linea.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();saltar(e.key==='ArrowLeft'?-10:10)}});
 function despertar(fijo){rep.classList.remove('quieto');clearTimeout(quieto);if(!fijo&&!v.paused)quieto=setTimeout(()=>{if(!v.paused&&$('panel').hidden)rep.classList.add('quieto')},3200)}
 rep.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')despertar()});

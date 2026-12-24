@@ -83,3 +83,25 @@ test('recuerda el idioma de audio y subtítulos de cada serie', async ({ page })
   expect(r.otraSerie).toBe(1);          // otra serie no hereda nada
   expect(r.peli).toEqual(['pref:serie1']); // las películas no guardan memoria por serie
 });
+
+test('miniaturas al buscar: lee BIF de Emby y coloca el mosaico de Jellyfin', async ({ page }) => {
+  await page.goto('/');
+  const r = await page.evaluate(async () => {
+    // BIF con 3 imágenes de 2, 3 y 1 bytes, una cada 5 s
+    const imgs = [[1, 2], [3, 4, 5], [6]], cab = 64 + (imgs.length + 1) * 8;
+    const buf = new ArrayBuffer(cab + 6), d = new DataView(buf), u8 = new Uint8Array(buf);
+    [0x89, 0x42, 0x49, 0x46, 0x0d, 0x0a, 0x1a, 0x0a].forEach((x, i) => d.setUint8(i, x));
+    d.setUint32(12, imgs.length, true); d.setUint32(16, 5000, true);
+    let off = cab; imgs.forEach((im, i) => { d.setUint32(64 + i * 8, i, true); d.setUint32(68 + i * 8, off, true); u8.set(im, off); off += im.length; });
+    d.setUint32(64 + imgs.length * 8, 0xffffffff, true); d.setUint32(68 + imgs.length * 8, off, true);
+    const b = leerBif(buf);
+    const segunda = [...new Uint8Array(b.buf.slice(b.idx[1], b.idx[2]))];
+    // Jellyfin: mosaicos de 10×10, una miniatura cada 10 s; t=125 s → n.º 12 → columna 2, fila 1
+    actual = { it: { Id: 'x', RunTimeTicks: 1e10 }, mini: { tipo: 'jf', w: 320, src: 'x', TileWidth: 10, TileHeight: 10, ThumbnailCount: 100, Interval: 10000, cache: { 0: Promise.resolve('data:,') } } };
+    await miniEn(125);
+    const pos = $('mini').style.backgroundPosition; actual = null;
+    return { n: b.n, ms: b.ms, segunda, pos, malo: leerBif(new ArrayBuffer(80)) };
+  });
+  expect(r).toMatchObject({ n: 3, ms: 5000, segunda: [3, 4, 5], malo: null });
+  expect(r.pos).toBe("22.2222% 11.1111%"); // columna 2 de 0..9, fila 1 de 0..9
+});
