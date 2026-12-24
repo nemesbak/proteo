@@ -192,3 +192,37 @@ test('explorar: filtra por género, ordena, oculta lo visto y abre colecciones',
   await expect(page.locator('#pTit')).toHaveText('Explorar');
   await expect(page.locator('#filtros')).toBeVisible();
 });
+
+test('reproductor: velocidad y temporizador; ficha: marcar como visto', async ({ page }, info) => {
+  test.skip(info.project.name !== 'escritorio', 'basta con una pantalla');
+  await montar(page, { jellyfin: true });
+  const pedidas = [];
+  page.on('request', (r) => pedidas.push(r.method() + ' ' + new URL(r.url()).pathname));
+  await entrar(page);
+  await expect(page.locator('#app')).toBeVisible();
+  await page.evaluate(async () => abrirFicha(await api(`/Users/${ses.user}/Items/p1`)));
+  await page.locator('#fVisto').click();
+  await expect(page.locator('#fVisto')).toHaveClass(/on/);
+  expect(pedidas.some((x) => /^POST .*\/PlayedItems\/p1$/.test(x))).toBe(true);
+  await page.evaluate(async () => reproducir(await api(`/Users/${ses.user}/Items/p1`)));
+  await page.evaluate(() => { history.back = () => {}; $('cargando').hidden = true; $('pantCarga').classList.add('fuera'); despertar(true); });
+  await page.locator('#ajustes').click();
+  await page.locator('#pm button', { hasText: '1,5×' }).click();
+  expect(await page.evaluate(() => v.playbackRate)).toBe(1.5);
+  await page.locator('#pm button', { hasText: 'Al terminar' }).click();
+  await expect(page.locator('#pm button', { hasText: 'Al terminar' })).toHaveClass(/on/);
+  expect(await page.evaluate(() => modoDormir)).toBe('fin');
+  await page.evaluate(() => cerrar());
+  expect(await page.evaluate(() => [modoDormir, v.playbackRate])).toEqual([0, 1]);
+});
+
+test('retraso de subtítulos: mueve las frases ya cargadas', async ({ page }) => {
+  await page.goto('/');
+  const r = await page.evaluate(() => {
+    const tr = document.createElement('video').addTextTrack('subtitles');
+    tr.addCue(new VTTCue(10, 12, 'hola'));
+    desfasar(tr, 0.5); const a = [tr.cues[0].startTime, tr.cues[0].endTime];
+    desfasar(tr, -11); return a.concat([tr.cues[0].startTime]);
+  });
+  expect(r).toEqual([10.5, 12.5, 0]);
+});

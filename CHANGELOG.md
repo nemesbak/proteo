@@ -2,6 +2,17 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado [semántico](https://semver.org/lang/es/).
 
+## [0.11.0] - 2026-12-25
+
+### Añadido
+- **Marcar como visto o no visto** desde la ficha (en una serie, la serie entera).
+- En el panel del reproductor:
+  - **velocidad** de 0,75× a 2×, que se mantiene al pasar al siguiente episodio;
+  - **tamaño de los subtítulos** (pequeños, normales, grandes), que se recuerda;
+  - **retraso de subtítulos** en pasos de medio segundo, para cuando van desfasados;
+  - **temporizador**: 15, 30 o 60 minutos, o «al terminar» (no pasa al siguiente episodio).
+- Al salir del reproductor la velocidad vuelve a normal y el temporizador se quita.
+
 ## [0.10.0] - 2026-12-25
 
 ### Añadido

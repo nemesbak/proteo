@@ -230,7 +230,7 @@ header.solido{background:rgba(10,11,15,.96);padding-bottom:12px;box-shadow:0 1px
 /* ═══════════ Reproductor ═══════════ */
 #rep{position:fixed;inset:0;z-index:20;background:#000;user-select:none}
 #rep video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
-#rep video::cue{background:rgba(0,0,0,.6);color:#fff;font-family:system-ui,sans-serif;font-size:clamp(18px,2.4vw,40px);line-height:1.3}
+#rep video::cue{background:rgba(0,0,0,.6);color:#fff;font-family:system-ui,sans-serif;font-size:calc(clamp(18px,2.4vw,40px)*var(--subT,1));line-height:1.3}
 #rep.quieto{cursor:none}
 .capa{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;transition:opacity .2s var(--ease)}
 .capa>.sup,.capa>.inf{transition:transform .2s var(--ease)}
@@ -289,6 +289,8 @@ header.solido{background:rgba(10,11,15,.96);padding-bottom:12px;box-shadow:0 1px
 #panel button:hover,#panel button:focus-visible{background:rgba(255,255,255,.08);outline:none}
 #panel button.on{color:var(--acc)}#panel button.on::after{content:"✓"}#panel button:disabled{opacity:.35;cursor:default}
 #panel small{color:var(--txt3);font-size:var(--f-xs)}
+#panel .fichas{display:flex;flex-wrap:wrap;gap:6px;padding:2px 8px 6px}#panel .fichas button{width:auto;flex:1 0 auto;justify-content:center;padding:8px 10px;border-radius:999px;background:rgba(255,255,255,.06)}
+#panel .fichas button.on{background:var(--txt);color:#000}#panel .fichas button.on::after{content:none}#panel .fichas b{align-self:center;min-width:5em;text-align:center;font-size:var(--f-s);font-variant-numeric:tabular-nums}
 .aviso{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:30;background:rgba(18,20,26,.92);padding:10px 18px;border-radius:999px;font-weight:600;font-size:var(--f-s);pointer-events:none;animation:fade .3s both}
 #bSaltar{position:absolute;right:var(--pad);bottom:calc(128px + var(--sb));z-index:3;background:rgba(16,18,23,.88);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);animation:fade .3s both}
 #bSaltar:hover,#bSaltar:focus-visible{background:var(--txt);color:#000}
@@ -385,7 +387,7 @@ header.solido{background:rgba(10,11,15,.96);padding-bottom:12px;box-shadow:0 1px
  <div id="sigEp" hidden><div class="im"><img id="sigImg" alt=""></div><div><small>SIGUIENTE EPISODIO</small><b id="sigTit"></b>
   <div class="acciones"><button class="btn pri" id="sigYa"><i id="sigBar"></i><span id="sigN">Reproducir</span></button><button class="btn sec" id="sigNo">Ver créditos</button></div></div></div>
  <div id="pulso" aria-hidden="true"></div><div class="salto izq" id="sIzq" aria-hidden="true"><b>10</b></div><div class="salto der" id="sDer" aria-hidden="true"><b>10</b></div>
- <div id="panel" hidden><div id="secQ"><h4>CALIDAD <span class="enUso"><b id="eq">Auto</b><span id="ered"> · Red <b id="ebw">–</b></span></span></h4><div id="pq"></div></div><h4>AUDIO</h4><div id="pa"></div><div id="secS"><h4>SUBTÍTULOS</h4><div id="ps"></div></div></div>
+ <div id="panel" hidden><div id="secQ"><h4>CALIDAD <span class="enUso"><b id="eq">Auto</b><span id="ered"> · Red <b id="ebw">–</b></span></span></h4><div id="pq"></div></div><h4>AUDIO</h4><div id="pa"></div><div id="secS"><h4>SUBTÍTULOS</h4><div id="ps"></div></div><div id="pm"></div></div>
 </div>
 
 <script src="config.js" onerror="this.remove()"></script>
@@ -396,6 +398,7 @@ const $=id=>document.getElementById(id);
 const S=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
 const ICO={play:S('M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14Z'),
  pause:S('M7 4h3.5v16H7zM13.5 4H17v16h-3.5z'),
+ ojo:S('M12 5C6.5 5 2.7 9.1 1.5 12c1.2 2.9 5 7 10.5 7s9.3-4.1 10.5-7C21.3 9.1 17.5 5 12 5Zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9Zm0-7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z'),
  rejilla:S('M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z'),
  vol:S('M3 9v6h4l5 5V4L7 9H3Zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4ZM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6Z'),
  mute:S('M3 9v6h4l5 5V4L7 9H3Zm18.3 6.9-1.4 1.4L17 14.4l-2.9 2.9-1.4-1.4 2.9-2.9-2.9-2.9 1.4-1.4 2.9 2.9 2.9-2.9 1.4 1.4-2.9 2.9z'),
@@ -414,7 +417,7 @@ const ICO={play:S('M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6
  pc:S('M7 14H5v5h5v-2H7v-3Zm-2-4h2V7h3V5H5v5Zm12 7h-3v2h5v-5h-2v3ZM14 5v2h3v3h2V5h-5Z')};
 [['pcX','izq'],['volver','izq'],['atras','atras'],['alante','alante'],['bSig','sig'],['ajustes','ajustes'],['pip','pip'],['pc','pc'],['bBuscar','lupa'],['lupa','lupa']].forEach(([i,n])=>$(i).innerHTML=ICO[n]);
 $('hPlay').innerHTML=ICO.play+'<span>Reproducir</span>';$('hInfo').innerHTML=ICO.info+'Más información';
-const VERSION='0.10.0',CFG=window.PROTEO||{},SERVIDORES=CFG.servers||[];
+const VERSION='0.11.0',CFG=window.PROTEO||{},SERVIDORES=CFG.servers||[];
 const UA=navigator.userAgent,esIOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const APARATO=esIOS?'iPhone/iPad':/Android/.test(UA)?'Android':/Tizen|Web0S|webOS|SmartTV/i.test(UA)?'Smart TV':'Navegador';
 const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
@@ -668,7 +671,7 @@ async function abrirFicha(it0,recarga){
  caja.style.opacity='';fichaIt=it;fichaEp=ep;
  const a=arte(it),pos=pt(it),fav=it.UserData&&it.UserData.IsFavorite,like=it.UserData&&it.UserData.Likes===true,serie=it.Type==='Series';
  const lbl=serie?(ep?(pt(ep)?'Reanudar':'Reproducir')+` T${ep.ParentIndexNumber}:E${ep.IndexNumber}`:'Reproducir'):(pos?'Reanudar':'Reproducir');
- const nT=temps.filter(s=>s.IndexNumber>0).length;
+ const nT=temps.filter(s=>s.IndexNumber>0).length,visto=!!(it.UserData&&it.UserData.Played);
  const meta=[it.ProductionYear&&`<span>${it.ProductionYear}</span>`,it.OfficialRating&&`<span class="chip">${esc(it.OfficialRating)}</span>`,
   serie?(nT?`<span>${nT} temporada${nT>1?'s':''}</span>`:''):it.RunTimeTicks&&`<span>${durTxt(it.RunTimeTicks)}</span>`,
   ...calidad(it).map(q=>`<span class="chip">${q}</span>`),it.CommunityRating&&`<span>★ ${it.CommunityRating.toFixed(1)}</span>`,
@@ -679,7 +682,8 @@ async function abrirFicha(it0,recarga){
    ${pos&&!serie?`<div class="fProg"><div class="prog"><i style="width:${100*pos/it.RunTimeTicks}%"></i></div>Quedan ${durTxt(it.RunTimeTicks-pos)}</div>`:''}
    <div class="acciones"><button class="btn pri" id="fPlay">${ICO.play}<span>${lbl}</span></button>${pos&&!serie?`<button class="btn sec" id="fDesde0">${ICO.reini}Desde el principio</button>`:''}
    <button class="btn redondo${fav?' on':''}" id="fFav" aria-label="Mi lista" title="${fav?'Quitar de Mi lista':'Añadir a Mi lista'}">${fav?ICO.check:ICO.mas}</button>
-   <button class="btn redondo${like?' on':''}" id="fLike" aria-label="Me gusta" title="Me gusta">${ICO.like}</button></div></div></div>
+   <button class="btn redondo${like?' on':''}" id="fLike" aria-label="Me gusta" title="Me gusta">${ICO.like}</button>
+   <button class="btn redondo${visto?' on':''}" id="fVisto" aria-label="Visto" title="${visto?'Marcar como no visto':'Marcar como visto'}">${ICO.ojo}</button></div></div></div>
   <div class="fCuerpo"><div class="fCols"><div><div class="meta">${meta}</div>
    ${serie&&ep&&pt(ep)?`<p class="fEp"><b>T${ep.ParentIndexNumber}:E${ep.IndexNumber} «${esc(ep.Name)}»</b></p>`:''}
    ${it.Taglines&&it.Taglines[0]?`<p class="fLema">${esc(it.Taglines[0])}</p>`:''}<p class="fSin">${esc(it.Overview||'')}</p></div>
@@ -693,6 +697,8 @@ async function abrirFicha(it0,recarga){
  $('fFav').onclick=async()=>{const on=!(it.UserData&&it.UserData.IsFavorite);try{await api(`/Users/${ses.user}/FavoriteItems/${it.Id}`,{method:on?'POST':'DELETE'});it.UserData.IsFavorite=on;
   const b=$('fFav');b.classList.toggle('on',on);b.innerHTML=on?ICO.check:ICO.mas;b.title=on?'Quitar de Mi lista':'Añadir a Mi lista';aviso(on?'Añadido a Mi lista':'Quitado de Mi lista');sucio=true}catch{aviso('No se pudo guardar')}};
  $('fLike').onclick=async()=>{const on=!(it.UserData&&it.UserData.Likes===true);try{await api(`/Users/${ses.user}/Items/${it.Id}/Rating`+(on?'?Likes=true':''),{method:on?'POST':'DELETE'});it.UserData.Likes=on?true:null;$('fLike').classList.toggle('on',on);aviso(on?'Te gusta':'Valoración quitada')}catch{aviso('No se pudo guardar')}};
+ $('fVisto').onclick=async()=>{const on=!(it.UserData&&it.UserData.Played);try{await api(`/Users/${ses.user}/PlayedItems/${it.Id}`,{method:on?'POST':'DELETE'});it.UserData.Played=on;
+  const b=$('fVisto');b.classList.toggle('on',on);b.title=on?'Marcar como no visto':'Marcar como visto';aviso(on?(serie?'Serie marcada como vista':'Marcada como vista'):'Marcada como no vista');sucio=true;if(serie&&fichaTemp)cargarTemp(it.Id,fichaTemp)}catch{aviso('No se pudo guardar')}};
  if(serie){const box=$('fTemps'),ts=temps.filter(s=>s.IndexNumber>0).concat(temps.filter(s=>!(s.IndexNumber>0)));
   const ini=(recarga&&ts.find(s=>s.Id===fichaTemp))||(ep&&ts.find(s=>s.Id===ep.SeasonId))||ts[0];
   ts.forEach(s=>{const b=document.createElement('button');b.dataset.id=s.Id;b.textContent=s.IndexNumber>0?'Temporada '+s.IndexNumber:s.Name;b.onclick=()=>cargarTemp(it.Id,s.Id);box.appendChild(b)});
@@ -865,7 +871,7 @@ function ponerSubs(){
  const a=actual;if(!a||!a.subMs)return;
  a.subs=(a.subMs.MediaStreams||[]).filter(s=>s.Type==='Subtitle');
  a.subs.forEach(s=>{if(!s.IsTextSubtitleStream)return;const t=document.createElement('track');t.kind='subtitles';t.label=s.DisplayTitle||s.Language||'Subtítulos';t.srclang=s.Language||'und';
-  t.src=`${EMBY}/Videos/${a.it.Id}/${a.subMs.Id}/Subtitles/${s.Index}/0/Stream.vtt?${llave()}`;t.dataset.idx=s.Index;v.appendChild(t);t.track.mode='disabled'});
+  t.src=`${EMBY}/Videos/${a.it.Id}/${a.subMs.Id}/Subtitles/${s.Index}/0/Stream.vtt?${llave()}`;t.dataset.idx=s.Index;t.addEventListener('load',()=>{if(a.subRet)desfasar(t.track,a.subRet)});v.appendChild(t);t.track.mode='disabled'});
  const ps=prefSerie(a.it).s,pref=ps||localStorage.subPref,txt=a.subs.filter(s=>s.IsTextSubtitleStream);
  let el=pref&&pref!=='no'?txt.find(s=>s.Language===pref&&!s.IsForced)||txt.find(s=>s.Language===pref):null;
  if(!el&&ps!=='no')el=txt.find(s=>s.IsForced&&/spa|es/i.test(s.Language||''));
@@ -907,7 +913,7 @@ function marcasTick(){const a=actual;if(!a)return;const t=v.currentTime,m=a.marc
  if(a.sig&&enCred&&!a.sigNo&&$('sigEp').hidden)mostrarSig();
  if(a.sig&&cred&&t<cred-2&&!$('sigEp').hidden){ocultarSig();a.sigNo=false}}
 $('bSaltar').onclick=()=>{if($('bSaltar').dataset.a==='intro'){irA(actual.marcas.fin);aviso('Intro saltada')}else history.back();$('bSaltar').hidden=true};
-function mostrarSig(){const s=actual.sig,a=arte(s);$('sigTit').textContent=`${epTxt(s)} · ${s.Name}`;
+function mostrarSig(){if(modoDormir==='fin')return;const s=actual.sig,a=arte(s);$('sigTit').textContent=`${epTxt(s)} · ${s.Name}`;
  const th=a.thumb;$('sigImg').src=th?img(th[0],th[2],400,th[1]):'';$('sigEp').hidden=false;
  let n=10;const pinta=()=>{$('sigN').textContent=`Siguiente en ${n} s`;$('sigBar').style.width=(100*(10-n)/10)+'%'};pinta();
  $('sigBar').style.transition='width 1s linear';clearInterval(sigT);
@@ -927,7 +933,7 @@ async function parar(a){clearInterval(tick);ocultarSig();
  if(a&&a.ms)(a.niveles?a.niveles.map(n=>n.psid):[a.psid]).forEach(borrarCod);
  await p;if(actual===a)actual=null;if(hls){hls.destroy();hls=null}v.querySelectorAll('track').forEach(t=>t.remove());v.removeAttribute('src');v.load()}
 async function cerrar(){
- if(rep.hidden)return;const a=actual;actual=null;rep.hidden=true;clearTimeout(tPausa);$('pausaInfo').classList.remove('on');rep.classList.remove('pausaLarga','espera');$('panel').hidden=true;$('bSaltar').hidden=true;
+ if(rep.hidden)return;const a=actual;actual=null;rep.hidden=true;dormir(0);v.playbackRate=v.defaultPlaybackRate=1;clearTimeout(tPausa);$('pausaInfo').classList.remove('on');rep.classList.remove('pausaLarga','espera');$('panel').hidden=true;$('bSaltar').hidden=true;
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
  await parar(a);
  const y=scrollY;
@@ -955,7 +961,7 @@ v.addEventListener('playing',()=>{$('pantCarga').classList.add('fuera');$('carga
 ['canplay','seeked'].forEach(ev=>v.addEventListener(ev,()=>{$('cargando').hidden=true;if($('pantCarga').classList.contains('fuera'))rep.classList.remove('espera')}));
 let tPausa;v.addEventListener('pause',()=>{clearTimeout(tPausa);tPausa=setTimeout(()=>{if(v.paused&&actual&&$('panel').hidden){$('pausaInfo').classList.add('on');rep.classList.add('pausaLarga')}},5000)});
 v.addEventListener('play',()=>{clearTimeout(tPausa);$('pausaInfo').classList.remove('on');rep.classList.remove('pausaLarga')});
-v.addEventListener('ended',()=>{if(!actual)return;if(actual.sig)siguiente();else history.back()});
+v.addEventListener('ended',()=>{if(!actual)return;if(actual.sig&&modoDormir!=='fin')siguiente();else history.back()});
 v.addEventListener('timeupdate',()=>{pintaLinea();marcasTick()});v.addEventListener('progress',pintaLinea);
 if(localStorage.vol)v.volume=+localStorage.vol;
 /* vigilante: si el vídeo se atasca con datos cargados, intenta recuperarlo y si no, lo dice */
@@ -1029,6 +1035,7 @@ function panel(){
  $('secS').hidden=!a.subs.length;
  if(a.subs.length){ps.appendChild(btn('<span>Desactivados</span>',a.sub===-1,()=>{elegirSub(-1);panel()}));
   a.subs.forEach(s=>ps.appendChild(btn(`<span>${esc(s.DisplayTitle||s.Language||'Pista '+s.Index)}${s.IsTextSubtitleStream?'':' <small>no disponible aquí</small>'}</span>`,a.sub===s.Index,()=>{elegirSub(s.Index);aviso(s.DisplayTitle||'Subtítulos');panel()},!s.IsTextSubtitleStream)))}
+ pintaMas(btn);
  if(a.ms){
   $('secQ').hidden=!(hls&&hls.levels.length>1);if(!$('secQ').hidden)pintaCalidad(pq,btn);
   a.ms.MediaStreams.filter(s=>s.Type==='Audio').forEach(s=>pa.appendChild(btn(`<span>${esc(s.DisplayTitle||s.Language||('Pista '+s.Index))}</span>`,s.Index===a.audio,async()=>{
@@ -1041,6 +1048,21 @@ function panel(){
  (hls.allAudioTracks||hls.audioTracks).forEach(t=>{const cod={eac3:'ec-3',ac3:'ac-3',aac:'mp4a.40.2'}[t.groupId],okA=!cod||MediaSource.isTypeSupported(`audio/mp4;codecs="${cod}"`);
   pa.appendChild(btn(`<span>${esc(t.name.replace('Castellano ',''))}${okA?'':' <small>no compatible aquí</small>'}</span>`,act&&act.name===t.name,()=>{if(hls.setAudioOption)hls.setAudioOption({name:t.name,groupId:t.groupId});else hls.audioTrack=hls.audioTracks.findIndex(x=>x.name===t.name);aviso(t.name)},!okA))});
 }
+/* velocidad, tamaño y retraso de subtítulos, temporizador para dormir */
+const TAM_SUB={'Pequeños':.8,'Normales':1,'Grandes':1.3};let tDormir=null,modoDormir=0;
+const ponTamSub=()=>rep.style.setProperty('--subT',TAM_SUB[localStorage.subT]||1);ponTamSub();
+function desfasar(tr,d){if(!tr||!tr.cues)return;for(const c of tr.cues){c.startTime=Math.max(0,c.startTime+d);c.endTime=Math.max(0,c.endTime+d)}}
+function retrasoSub(d){const a=actual;if(!a)return;a.subRet=Math.round(((a.subRet||0)+d)*10)/10;v.querySelectorAll('track').forEach(t=>desfasar(t.track,d))}
+function dormir(m){clearTimeout(tDormir);tDormir=null;modoDormir=m; // sigue entre episodios; se quita al salir del reproductor
+ if(typeof m==='number'&&m)tDormir=setTimeout(()=>{modoDormir=0;if(actual){v.pause();aviso('Pausado por el temporizador')}},m*60000)}
+function pintaMas(btn){const pm=$('pm');pm.innerHTML='';const a=actual;
+ const fila=(t,items)=>{const h=document.createElement('h4');h.textContent=t;const d=document.createElement('div');d.className='fichas';items.forEach(x=>d.appendChild(x));pm.append(h,d)};
+ fila('VELOCIDAD',[.75,1,1.25,1.5,2].map(x=>btn(x===1?'Normal':String(x).replace('.',',')+'×',v.playbackRate===x,()=>{v.playbackRate=v.defaultPlaybackRate=x;pintaMas(btn)})));
+ if(a.subs.some(s=>s.IsTextSubtitleStream)){
+  fila('TAMAÑO DE SUBTÍTULOS',Object.keys(TAM_SUB).map(k=>btn(k,(localStorage.subT||'Normales')===k,()=>{localStorage.subT=k;ponTamSub();pintaMas(btn)})));
+  const r=a.subRet||0,val=document.createElement('b');val.textContent=(r>0?'+':'')+r.toFixed(1)+' s';
+  fila('RETRASO DE SUBTÍTULOS',[btn('−0,5 s',false,()=>{retrasoSub(-.5);pintaMas(btn)}),val,btn('+0,5 s',false,()=>{retrasoSub(.5);pintaMas(btn)})])}
+ fila('TEMPORIZADOR',[['No',0],['15 min',15],['30 min',30],['60 min',60],['Al terminar','fin']].map(([t,m])=>btn(t,modoDormir===m,()=>{dormir(m);if(m)aviso(m==='fin'?'Se parará al terminar':'Se parará en '+t);pintaMas(btn)})))}
 /* mando: centra en vertical con la ventana y en horizontal con la fila, por separado
    (en Android TV un scrollIntoView suave en la fila cancelaba el desplazamiento vertical) */
 function verFoco(el){const r=el.getBoundingClientRect();scrollTo({top:Math.max(0,scrollY+r.top-(innerHeight-r.height)/2),behavior:'smooth'});
