@@ -24,3 +24,17 @@ El máximo es 5.1 a propósito: algunos navegadores se atascan con AAC 7.1 conve
 ## Cambiar a mano
 
 En el panel del reproductor puedes fijar una calidad. El cambio es inmediato: se descarta lo que ya estaba cargado y se pide la nueva versión desde el punto actual. «Automática» devuelve el control al reproductor.
+
+## Preparar las versiones con `tools/preparar-versiones.mjs`
+
+Para que el cambio de calidad sea limpio, todas las versiones deben tener los fotogramas clave en los mismos instantes. La herramienta lo consigue **sin recodificar el original**: lee dónde están sus fotogramas clave y codifica las versiones pequeñas forzando cortes justo ahí.
+
+```bash
+npm run versiones -- "/media/peliculas/Pelicula (2024)/Pelicula (2024).mkv" --renombrar
+# → Pelicula (2024) - 2160p.mkv (el original, renombrado)
+#   Pelicula (2024) - 1080p.mkv, - 720p.mkv, - 480p.mkv
+```
+
+Opciones útiles: `--alturas 1080,720` para elegir calidades, `--codec h264` para aparatos antiguos, `--encoder hevc_nvenc` (o `hevc_qsv`, `hevc_vaapi`) para usar la gráfica, y `--prueba` para ver qué haría sin tocar nada. El audio y los subtítulos se copian tal cual.
+
+Necesita `ffmpeg` y `ffprobe` en el PATH.
