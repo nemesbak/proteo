@@ -1,0 +1,15 @@
+{
+  "name": "proteo",
+  "version": "0.6.0",
+  "private": true,
+  "description": "Cliente adaptativo para Emby y Jellyfin",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "node tests/serve.mjs",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  }
+}
