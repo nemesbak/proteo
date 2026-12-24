@@ -2,7 +2,7 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado [semántico](https://semver.org/lang/es/).
 
-## [Sin publicar]
+## [0.8.0] - 2026-12-24
 
 ### Añadido
 - **Miniaturas al buscar.** Al pasar por la barra de tiempo aparece la imagen de ese momento: con Emby lee su archivo BIF y con Jellyfin sus mosaicos «trickplay». Solo si el servidor las ha generado (en Emby: «Miniaturas de vista previa» de la biblioteca; en Jellyfin: tarea «Generar imágenes trickplay»).
