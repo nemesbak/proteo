@@ -959,6 +959,7 @@ addEventListener('keydown',e=>{
 });
 pintaSrv();pintaCuentas();
 if(ses)arrancar().catch(()=>{$('app').hidden=true;$('acceso').hidden=false});else{$('acceso').hidden=false;$('usr').focus()}
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* la caché offline solo en la web; en la app nativa sobra y bloquea los servidores http */
+if('serviceWorker' in navigator){if(window.Capacitor)navigator.serviceWorker.getRegistrations().then(l=>l.forEach(r=>r.unregister()));else navigator.serviceWorker.register('sw.js').catch(()=>{})}
 </script>
 </body></html>

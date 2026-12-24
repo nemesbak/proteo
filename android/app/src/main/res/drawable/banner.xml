@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Banner de Android TV (320x180): fondo grafito con el triángulo coral y el nombre -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape><solid android:color="#0a0b0f" /></shape></item>
+    <item android:drawable="@drawable/banner_marca" />
+</layer-list>

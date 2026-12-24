@@ -1,0 +1,7 @@
+{
+  "appId": "io.github.nemesbak.proteo",
+  "appName": "Proteo",
+  "webDir": "src",
+  "android": { "allowMixedContent": true, "backgroundColor": "#0a0b0f" },
+  "server": { "androidScheme": "http" }
+}
