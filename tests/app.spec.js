@@ -33,6 +33,19 @@ for (const jellyfin of [false, true]) {
       await expect(page.locator('#app')).toBeHidden();
     });
 
+    test('junta las versiones en una sola emisión adaptativa', async ({ page }, info) => {
+      test.skip(info.project.name !== 'escritorio', 'basta con una pantalla');
+      const pedidas = [];
+      page.on('request', (r) => pedidas.push(new URL(r.url()).pathname));
+      await entrar(page);
+      await expect(page.locator('#app')).toBeVisible();
+      await page.evaluate(async () => reproducir(await api(`/Users/${ses.user}/Items/p1`)));
+      await page.waitForFunction(() => typeof hls !== 'undefined' && hls && hls.levels && hls.levels.length === 2, null, { timeout: 15_000 });
+      expect(await page.evaluate(() => hls.levels.map((l) => l.height).sort((a, b) => a - b))).toEqual([480, 1080]);
+      expect(pedidas.filter((x) => x.endsWith('master.m3u8')).length).toBe(2);
+      expect(pedidas.some((x) => x.endsWith('/stream'))).toBe(false);
+    });
+
     test('recuerda la sesión al recargar', async ({ page }) => {
       await entrar(page);
       await expect(page.locator('#app')).toBeVisible();

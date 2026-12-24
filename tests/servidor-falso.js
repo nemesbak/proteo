@@ -34,6 +34,20 @@ export function responder(metodo, url, cuerpo, { jellyfin = false } = {}) {
   }
   if (p === '/Users/u1') return json({ Id: 'u1', Name: 'Ana', Policy: {} });
   if (/\/Views$/.test(p)) return json({ Items: [{ Id: 'lib1', Name: 'Películas', CollectionType: 'movies' }] });
+  // Reproducción: p1 tiene dos versiones. Jellyfin devuelve un vídeo continuo (/stream) como hace el real;
+  // Emby devuelve su master.m3u8.
+  const info = p.match(/\/Items\/(p\d)\/PlaybackInfo$/);
+  if (info) {
+    const ms = url.searchParams.get('MediaSourceId');
+    const fuente = (id, alto) => ({ Id: id, Name: alto + 'p', Container: 'mkv', Bitrate: alto * 4000, SupportsDirectPlay: false, SupportsTranscoding: true,
+      TranscodingUrl: jellyfin ? `/videos/${info[1]}/stream?MediaSourceId=${id}` : `/emby/videos/${info[1]}/master.m3u8?MediaSourceId=${id}`,
+      MediaStreams: [{ Type: 'Video', Index: 0, Codec: 'h264', Width: Math.round(alto * 16 / 9), Height: alto }, { Type: 'Audio', Index: 1, Codec: 'aac', Channels: 2, Language: 'spa', IsDefault: true }], DefaultAudioStreamIndex: 1 });
+    const todas = [fuente('v1080', 1080), fuente('v480', 480)];
+    return json({ PlaySessionId: 'ps-' + (ms || 'x'), MediaSources: ms ? todas.filter((m) => m.Id === ms) : todas });
+  }
+  if (/master\.m3u8$/.test(p)) return { status: 200, type: 'application/vnd.apple.mpegurl', body: '#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1000000\nmain.m3u8?MediaSourceId=' + url.searchParams.get('MediaSourceId') + '\n' };
+  if (/main\.m3u8$/.test(p)) return { status: 200, type: 'application/vnd.apple.mpegurl', body: '#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:6\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXTINF:6.0,\nseg0.ts\n#EXT-X-ENDLIST\n' };
+  if (/\/stream$/.test(p)) return { status: 200, type: 'video/x-matroska', body: '' };
   const uno = p.match(/\/Items\/(p\d)$/);
   if (uno) return json(pelis.find((x) => x.Id === uno[1]));
   if (/Items|Latest|NextUp|Resume|Similar/.test(p)) {
