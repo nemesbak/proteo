@@ -105,3 +105,12 @@ test('miniaturas al buscar: lee BIF de Emby y coloca el mosaico de Jellyfin', as
   expect(r).toMatchObject({ n: 3, ms: 5000, segunda: [3, 4, 5], malo: null });
   expect(r.pos).toBe("22.2222% 11.1111%"); // columna 2 de 0..9, fila 1 de 0..9
 });
+
+test('el token va como ApiKey en Jellyfin y api_key en Emby', async ({ page }) => {
+  await page.goto('/');
+  const r = await page.evaluate(() => {
+    ses = { token: 'abc' }; JF = true; const jf = llave(); JF = false; const em = llave(); ses = null;
+    return { jf, em };
+  });
+  expect(r).toEqual({ jf: 'ApiKey=abc', em: 'api_key=abc' });
+});

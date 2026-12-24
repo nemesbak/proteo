@@ -2,6 +2,13 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado [semántico](https://semver.org/lang/es/).
 
+## [0.8.1] - 2026-12-24
+
+### Arreglado
+- **Jellyfin 10.11+ y el token en la dirección.** Jellyfin ya no acepta el antiguo `api_key`; Proteo usa `ApiKey` en vídeo, subtítulos y tráileres (Emby sigue con `api_key`).
+- **Modo adaptativo en Jellyfin con HEVC y AV1:** los trozos se piden en fMP4 en lugar de MPEG-TS, que no admite AV1; el vídeo se sigue copiando sin recodificar.
+- Si el servidor responde con un error al pedir una calidad, esa calidad se descarta en vez de romper la reproducción.
+
 ## [0.8.0] - 2026-12-24
 
 ### Añadido

@@ -392,7 +392,7 @@ const ICO={play:S('M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6
  pc:S('M7 14H5v5h5v-2H7v-3Zm-2-4h2V7h3V5H5v5Zm12 7h-3v2h5v-5h-2v3ZM14 5v2h3v3h2V5h-5Z')};
 [['pcX','izq'],['volver','izq'],['atras','atras'],['alante','alante'],['bSig','sig'],['ajustes','ajustes'],['pip','pip'],['pc','pc'],['bBuscar','lupa'],['lupa','lupa']].forEach(([i,n])=>$(i).innerHTML=ICO[n]);
 $('hPlay').innerHTML=ICO.play+'<span>Reproducir</span>';$('hInfo').innerHTML=ICO.info+'Más información';
-const VERSION='0.8.0',CFG=window.PROTEO||{},SERVIDORES=CFG.servers||[];
+const VERSION='0.8.1',CFG=window.PROTEO||{},SERVIDORES=CFG.servers||[];
 const UA=navigator.userAgent,esIOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const APARATO=esIOS?'iPhone/iPad':/Android/.test(UA)?'Android':/Tizen|Web0S|webOS|SmartTV/i.test(UA)?'Smart TV':'Navegador';
 const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
@@ -400,6 +400,8 @@ const DEV=localStorage.devId||(localStorage.devId=uid());
 let ses=JSON.parse(localStorage.ses||'null'),abr={},sel=null;
 if(ses&&!ses.srv)ses=null;
 let EMBY=ses?ses.srv:'',JF=!!(ses&&ses.jf);
+/* token en URL (vídeo, subtítulos): Jellyfin 10.11+ solo acepta ApiKey; Emby, api_key */
+const llave=()=>(JF?'ApiKey=':'api_key=')+encodeURIComponent(ses.token);
 const hdrs=()=>JF?{'Authorization':authH()}:{'X-Emby-Authorization':authH()};
 const authH=()=>`MediaBrowser Client="Proteo", Device="${APARATO}", DeviceId="${DEV}", Version="${VERSION}"`+(ses?`, Token="${ses.token}"`:'');
 async function api(p,o={}){
@@ -676,7 +678,7 @@ async function ponerTrailer(it,tk){pararTrailer();if(matchMedia('(prefers-reduce
   const t=l[0],r=await infoEmby(t,{},true);const ms=r.MediaSources&&r.MediaSources[0];if(!ms||tk!==fTok)return;
   const cab=document.querySelector('.fCab');if(!cab)return;const vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.loop=false;vid.setAttribute('playsinline','');
   cab.insertBefore(vid,cab.querySelector('.fCerrar'));trl={vid,psid:r.PlaySessionId,h:null};
-  let u;if(ms.SupportsDirectPlay&&/mp4|m4v/.test(ms.Container))u=`${EMBY}/Videos/${t.Id}/stream.${ms.Container}?Static=true&MediaSourceId=${ms.Id}&api_key=${ses.token}`;
+  let u;if(ms.SupportsDirectPlay&&/mp4|m4v/.test(ms.Container))u=`${EMBY}/Videos/${t.Id}/stream.${ms.Container}?Static=true&MediaSourceId=${ms.Id}&${llave()}`;
   else if(ms.TranscodingUrl)u=urlEmby(ms.TranscodingUrl);else return;
   if(/m3u8/.test(u)&&window.Hls&&Hls.isSupported()){trl.h=new Hls({capLevelToPlayerSize:true,maxBufferLength:20});trl.h.loadSource(u);trl.h.attachMedia(vid)}else vid.src=u;
   vid.addEventListener('playing',()=>vid.classList.add('on'),{once:true});vid.addEventListener('ended',()=>{vid.classList.remove('on');setTimeout(pararTrailer,1200)});
@@ -750,7 +752,8 @@ function codecStr(ms,aIdx){const vs=(ms.MediaStreams||[]).find(s=>s.Type==='Vide
    (/stream), que no sirve para cambiar de calidad: entonces se pide su master.m3u8 con copia de vídeo. */
 function urlHls(it,m,ai,psid){const t=m.TranscodingUrl||'';if(/\.m3u8/i.test(t))return urlEmby(t);if(!JF)return t?urlEmby(t):null;
  const q=new URLSearchParams({MediaSourceId:m.Id,DeviceId:DEV,PlaySessionId:psid||uid(),VideoCodec:codecsVideo(),AudioCodec:'aac'+(AC3?',ac3':'')+(EAC3?',eac3':''),
-  TranscodingMaxAudioChannels:'6',SegmentContainer:'ts',BreakOnNonKeyFrames:'true',AllowVideoStreamCopy:'true',CopyTimestamps:'true',MinSegments:'1',api_key:ses.token});
+  TranscodingMaxAudioChannels:'6',SegmentContainer:'mp4',BreakOnNonKeyFrames:'true',AllowVideoStreamCopy:'true',CopyTimestamps:'true',MinSegments:'1',ApiKey:ses.token});
+  // fMP4: HEVC y AV1 se copian sin recodificar (MPEG-TS no admite AV1). ApiKey: Jellyfin 10.11+ rechaza el antiguo api_key
  if(ai!=null)q.set('AudioStreamIndex',ai);return `${EMBY}/videos/${it.Id}/master.m3u8?${q}`}
 async function emby(it,desde,audioIdx){
  const yo=actual;let r;
@@ -764,7 +767,7 @@ async function emby(it,desde,audioIdx){
   const a0=audioElegido(base[0],audioIdx),ref=base[0].MediaStreams.find(s=>s.Index===a0);
   const niv=(await Promise.all(base.map(async ms=>{try{const ai=audioPara(ms,ref);
    const x=await infoEmby(it,{MediaSourceId:ms.Id,AudioStreamIndex:ai},false);const m=x.MediaSources.find(q=>q.Id===ms.Id)||x.MediaSources[0];
-   const u=m&&urlHls(it,m,ai,x.PlaySessionId);if(!u)return null;const txt=await (await fetch(u)).text();
+   const u=m&&urlHls(it,m,ai,x.PlaySessionId);if(!u)return null;const rs=await fetch(u);if(!rs.ok)return null;const txt=await rs.text();if(!txt.startsWith('#EXTM3U'))return null;
    const sub=txt.split('\n').find(l=>l&&!l.startsWith('#'));if(!sub)return null;
    const vs=m.MediaStreams.find(s=>s.Type==='Video')||{};
    return{ms:m,psid:x.PlaySessionId,audio:ai,url:new URL(sub,u).href,bw:m.Bitrate||vs.BitRate||4e6,w:vs.Width||0,h:vs.Height||0,codecs:codecStr(m,ai)}}catch{return null}}))).filter(Boolean);
@@ -780,7 +783,7 @@ async function emby(it,desde,audioIdx){
  if(audioIdx==null){const ai=audioElegido(ms);if(ai!=null&&ai!==ms.DefaultAudioStreamIndex){try{const x=await infoEmby(it,{MediaSourceId:ms.Id,AudioStreamIndex:ai},true);if(actual!==yo)return;
   const m=x.MediaSources.find(q=>q.Id===ms.Id);if(m){ms=m;r=x;audioIdx=ai}}catch{}}}yo.ms=ms;yo.psid=r.PlaySessionId||yo.psid;yo.audio=audioIdx!=null?audioIdx:ms.DefaultAudioStreamIndex;
  let url,eshls=true;
- if(ms.SupportsDirectPlay&&/mp4|m4v/.test(ms.Container)){url=`${EMBY}/Videos/${it.Id}/stream.${ms.Container}?Static=true&MediaSourceId=${ms.Id}&api_key=${ses.token}`;eshls=false;yo.modo='DirectPlay'}
+ if(ms.SupportsDirectPlay&&/mp4|m4v/.test(ms.Container)){url=`${EMBY}/Videos/${it.Id}/stream.${ms.Container}?Static=true&MediaSourceId=${ms.Id}&${llave()}`;eshls=false;yo.modo='DirectPlay'}
  else if(ms.TranscodingUrl||JF){url=urlHls(it,ms,yo.audio,yo.psid);yo.modo=/VideoCodec=copy/i.test(ms.TranscodingUrl)||!/TranscodeReasons=.*Video/i.test(ms.TranscodingUrl)?'DirectStream':'Transcode'}
  else{aviso('Este título no se puede reproducir aquí');history.back();return}
  cargar(url,desde,eshls,true);
@@ -808,7 +811,7 @@ function ponerSubs(){
  const a=actual;if(!a||!a.subMs)return;
  a.subs=(a.subMs.MediaStreams||[]).filter(s=>s.Type==='Subtitle');
  a.subs.forEach(s=>{if(!s.IsTextSubtitleStream)return;const t=document.createElement('track');t.kind='subtitles';t.label=s.DisplayTitle||s.Language||'Subtítulos';t.srclang=s.Language||'und';
-  t.src=`${EMBY}/Videos/${a.it.Id}/${a.subMs.Id}/Subtitles/${s.Index}/0/Stream.vtt?api_key=${ses.token}`;t.dataset.idx=s.Index;v.appendChild(t);t.track.mode='disabled'});
+  t.src=`${EMBY}/Videos/${a.it.Id}/${a.subMs.Id}/Subtitles/${s.Index}/0/Stream.vtt?${llave()}`;t.dataset.idx=s.Index;v.appendChild(t);t.track.mode='disabled'});
  const ps=prefSerie(a.it).s,pref=ps||localStorage.subPref,txt=a.subs.filter(s=>s.IsTextSubtitleStream);
  let el=pref&&pref!=='no'?txt.find(s=>s.Language===pref&&!s.IsForced)||txt.find(s=>s.Language===pref):null;
  if(!el&&ps!=='no')el=txt.find(s=>s.IsForced&&/spa|es/i.test(s.Language||''));
