@@ -15,7 +15,8 @@
 //   --codec hevc|h264        códec de las versiones (hevc por defecto)
 //   --encoder <nombre>       libx265, libx264, hevc_nvenc, h264_nvenc, hevc_qsv… (auto)
 //   --crf <n>                calidad (por defecto 23 hevc / 21 h264)
-//   --separacion <s>         separación mínima entre cortes en segundos (por defecto 4)
+//   --separacion <s>         separación mínima entre cortes (por defecto 0 = todos los del original;
+//                            así cualquier servidor corta las versiones exactamente igual)
 //   --renombrar              renombra el original con su calidad
 //   --sobrescribir           rehace versiones que ya existan
 //   --prueba                 solo muestra lo que haría
@@ -24,7 +25,7 @@ import { existsSync, renameSync } from 'node:fs';
 import path from 'node:path';
 
 const args = process.argv.slice(2);
-const opt = { alturas: [1080, 720, 480], codec: 'hevc', encoder: null, crf: null, separacion: 4, renombrar: false, sobrescribir: false, prueba: false };
+const opt = { alturas: [1080, 720, 480], codec: 'hevc', encoder: null, crf: null, separacion: 0, renombrar: false, sobrescribir: false, prueba: false };
 const archivos = [];
 for (let i = 0; i < args.length; i++) {
   const a = args[i];

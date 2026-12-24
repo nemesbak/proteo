@@ -5,7 +5,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 ## [Sin publicar]
 
 ### Añadido
-- **`tools/preparar-versiones.mjs`** (`npm run versiones`): crea las versiones 1080p/720p/480p de una película con los fotogramas clave en los mismos instantes que el original, sin recodificarlo. Copia audio y subtítulos, y admite codificación por gráfica.
+- **`tools/preparar-versiones.mjs`** (`npm run versiones`): crea las versiones 1080p/720p/480p de una película con los fotogramas clave en los mismos instantes que el original, sin recodificarlo: copia todos sus fotogramas clave, así cualquier servidor trocea las versiones igual. Copia audio y subtítulos, y admite codificación por gráfica.
 
 ## [0.7.1] - 2026-12-24
 

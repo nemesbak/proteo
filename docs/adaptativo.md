@@ -38,3 +38,5 @@ npm run versiones -- "/media/peliculas/Pelicula (2024)/Pelicula (2024).mkv" --re
 Opciones útiles: `--alturas 1080,720` para elegir calidades, `--codec h264` para aparatos antiguos, `--encoder hevc_nvenc` (o `hevc_qsv`, `hevc_vaapi`) para usar la gráfica, y `--prueba` para ver qué haría sin tocar nada. El audio y los subtítulos se copian tal cual.
 
 Necesita `ffmpeg` y `ffprobe` en el PATH.
+
+> **Comprobado con Jellyfin:** con los fotogramas clave idénticos, las cuatro versiones salen con la misma lista de trozos (mismos cortes al milisegundo). Si tras copiar las versiones Jellyfin devuelve una lista de un solo trozo, aún no ha analizado los archivos: lanza «Actualizar metadatos → búsqueda completa» sobre la película.
