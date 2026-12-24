@@ -2,6 +2,14 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado [semántico](https://semver.org/lang/es/).
 
+## [0.12.0] - 2026-12-25
+
+### Añadido
+- **Ver en la tele**:
+  - **Chromecast** desde navegadores Chrome. Envía la película por donde va y los mandos de Proteo (pausa, ±10 s, barra) controlan la tele. La pieza de Google para Cast solo se descarga al pulsar el botón.
+  - **AirPlay** desde Safari, con el selector del sistema.
+- Mientras se envía, la pantalla muestra «Viendo en …» con «Dejar de enviar», que devuelve la reproducción al aparato en el mismo punto.
+
 ## [0.11.0] - 2026-12-25
 
 ### Añadido

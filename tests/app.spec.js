@@ -226,3 +226,39 @@ test('retraso de subtítulos: mueve las frases ya cargadas', async ({ page }) =>
   });
   expect(r).toEqual([10.5, 12.5, 0]);
 });
+
+test('envía a la tele con Chromecast y los mandos la controlan', async ({ page }, info) => {
+  test.skip(info.project.name !== 'escritorio', 'basta con una pantalla');
+  await page.addInitScript(() => {
+    window.chrome = window.chrome || {};
+    const log = (window.__cast = { cargado: null, ordenes: [] });
+    class MediaInfo { constructor(u, t) { this.contentId = u; this.contentType = t; } }
+    class LoadRequest { constructor(m) { this.media = m; } }
+    chrome.cast = { media: { DEFAULT_MEDIA_RECEIVER_APP_ID: 'X', MediaInfo, LoadRequest, GenericMediaMetadata: class {}, HlsSegmentFormat: {}, HlsVideoSegmentFormat: {} }, AutoJoinPolicy: {}, Image: class {} };
+    const sesion = { loadMedia: async (p) => { log.cargado = p; }, getCastDevice: () => ({ friendlyName: 'Salón' }) };
+    window.cast = { framework: {
+      CastContext: { getInstance: () => ({ setOptions() {}, requestSession: async () => {}, getCurrentSession: () => sesion, endCurrentSession: () => log.ordenes.push('fin') }) },
+      RemotePlayer: class { constructor() { this.currentTime = 30; this.duration = 7200; this.isConnected = true; } },
+      RemotePlayerController: class { addEventListener() {} playOrPause() { log.ordenes.push('pp'); } seek() { log.ordenes.push('seek'); } },
+      RemotePlayerEventType: {} } };
+  });
+  await montar(page, { jellyfin: true });
+  await entrar(page);
+  await expect(page.locator('#app')).toBeVisible();
+  await page.evaluate(async () => reproducir(await api(`/Users/${ses.user}/Items/p1`)));
+  await page.waitForFunction(() => actual && actual.urlTele, null, { timeout: 15_000 });
+  await page.evaluate(() => { history.back = () => {}; $('cargando').hidden = true; $('pantCarga').classList.add('fuera'); despertar(true); });
+  await expect(page.locator('#bTele')).toBeVisible();
+  await page.locator('#bTele').click();
+  await expect(page.locator('#enTele')).toBeVisible();
+  await expect(page.locator('#etNom')).toHaveText('Salón');
+  await page.screenshot({ path: 'test-results/tele.png' });
+  const c = await page.evaluate(() => window.__cast.cargado);
+  expect(c.media.contentId).toContain('main.m3u8');
+  await page.locator('#pp').click();
+  await page.locator('#alante').click();
+  expect(await page.evaluate(() => tele.rp.currentTime)).toBe(40);
+  await page.locator('#etFin').click();
+  await expect(page.locator('#enTele')).toBeHidden();
+  expect(await page.evaluate(() => window.__cast.ordenes)).toEqual(['pp', 'seek', 'fin']);
+});
