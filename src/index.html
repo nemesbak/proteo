@@ -723,8 +723,12 @@ async function reproducir(it,desde){
 const MSOK=c=>!!(window.MediaSource&&MediaSource.isTypeSupported(c));
 const AC3=MSOK('audio/mp4;codecs="ac-3"'),EAC3=MSOK('audio/mp4;codecs="ec-3"');
 const audOK=c=>({aac:1,mp3:1,opus:1,flac:1,ac3:AC3,eac3:EAC3})[c]||false;
+/* memoria por serie: el idioma de audio y subtítulos que elegiste se repite en el resto de episodios */
+const prefSerie=it=>{try{return it&&it.SeriesId?JSON.parse(localStorage['pref:'+it.SeriesId]||'{}'):{}}catch{return{}}};
+function guardaPrefSerie(it,cambio){if(!it||!it.SeriesId)return;localStorage['pref:'+it.SeriesId]=JSON.stringify(Object.assign(prefSerie(it),cambio))}
 function audioElegido(ms,pedido){const au=(ms.MediaStreams||[]).filter(s=>s.Type==='Audio');if(!au.length)return null;
- if(pedido!=null)return pedido;const def=au.find(s=>s.Index===ms.DefaultAudioStreamIndex)||au[0];
+ if(pedido!=null)return pedido;const pa=prefSerie(actual&&actual.it).a;
+ const def=(pa&&au.find(s=>s.Language===pa))||au.find(s=>s.Index===ms.DefaultAudioStreamIndex)||au[0];
  const nota=s=>(audOK(s.Codec)?1000:0)+Math.min(s.Channels||2,8)*10+({eac3:3,ac3:2,aac:1}[s.Codec]||0);
  return au.filter(s=>s.Language===def.Language).sort((x,y)=>nota(y)-nota(x))[0].Index}
 function audioPara(ms,ref){const au=(ms.MediaStreams||[]).filter(s=>s.Type==='Audio');if(!ref)return audioElegido(ms);
@@ -804,14 +808,14 @@ function ponerSubs(){
  a.subs=(a.subMs.MediaStreams||[]).filter(s=>s.Type==='Subtitle');
  a.subs.forEach(s=>{if(!s.IsTextSubtitleStream)return;const t=document.createElement('track');t.kind='subtitles';t.label=s.DisplayTitle||s.Language||'Subtítulos';t.srclang=s.Language||'und';
   t.src=`${EMBY}/Videos/${a.it.Id}/${a.subMs.Id}/Subtitles/${s.Index}/0/Stream.vtt?api_key=${ses.token}`;t.dataset.idx=s.Index;v.appendChild(t);t.track.mode='disabled'});
- const pref=localStorage.subPref,txt=a.subs.filter(s=>s.IsTextSubtitleStream);
+ const ps=prefSerie(a.it).s,pref=ps||localStorage.subPref,txt=a.subs.filter(s=>s.IsTextSubtitleStream);
  let el=pref&&pref!=='no'?txt.find(s=>s.Language===pref&&!s.IsForced)||txt.find(s=>s.Language===pref):null;
- if(!el)el=txt.find(s=>s.IsForced&&/spa|es/i.test(s.Language||''));
+ if(!el&&ps!=='no')el=txt.find(s=>s.IsForced&&/spa|es/i.test(s.Language||''));
  elegirSub(el?el.Index:-1,true)}
 function elegirSub(idx,auto){const a=actual;if(!a)return;a.sub=idx;
  v.querySelectorAll('track').forEach(t=>{t.track.mode=+t.dataset.idx===idx?'showing':'disabled'});
  for(const tt of v.textTracks)if(![...v.querySelectorAll('track')].some(t=>t.track===tt))tt.mode='disabled';
- if(!auto){const s=a.subs.find(x=>x.Index===idx);localStorage.subPref=s?(s.IsForced?localStorage.subPref||'no':s.Language||'und'):'no'}}
+ if(!auto){const s=a.subs.find(x=>x.Index===idx);localStorage.subPref=s?(s.IsForced?localStorage.subPref||'no':s.Language||'und'):'no';if(!(s&&s.IsForced))guardaPrefSerie(a.it,{s:s?s.Language||'und':'no'})}}
 /* intro, créditos y siguiente episodio */
 function pintaMarcas(){const p=$('pista');p.querySelectorAll('b').forEach(b=>b.remove());const d=(actual&&actual.it.RunTimeTicks||0)/1e7,m=actual&&actual.marcas;if(!d||!m)return;
  [m.fin,m.cred].forEach(t=>{if(t){const b=document.createElement('b');b.style.left=100*t/d+'%';p.appendChild(b)}})}
@@ -946,7 +950,7 @@ function panel(){
  if(a.ms){
   $('secQ').hidden=!(hls&&hls.levels.length>1);if(!$('secQ').hidden)pintaCalidad(pq,btn);
   a.ms.MediaStreams.filter(s=>s.Type==='Audio').forEach(s=>pa.appendChild(btn(`<span>${esc(s.DisplayTitle||s.Language||('Pista '+s.Index))}</span>`,s.Index===a.audio,async()=>{
-   if(s.Index===a.audio)return;const t=tiempoReal(),sub=a.sub;informe('/Stopped');
+   if(s.Index===a.audio)return;guardaPrefSerie(a.it,{a:s.Language||'und'});const t=tiempoReal(),sub=a.sub;informe('/Stopped');
    borrarCod(a.psid);
    (a.niveles?a.niveles.map(n=>n.psid):[]).forEach(borrarCod);a.niveles=null;a.psid=uid();$('cargando').hidden=false;$('panel').hidden=true;await emby(a.it,t,s.Index);if(actual===a){ponerSubs();if(sub!==a.sub)elegirSub(sub,true)}aviso(s.DisplayTitle||'Audio')})));
   return}
