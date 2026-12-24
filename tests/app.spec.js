@@ -114,3 +114,15 @@ test('el token va como ApiKey en Jellyfin y api_key en Emby', async ({ page }) =
   });
   expect(r).toEqual({ jf: 'ApiKey=abc', em: 'api_key=abc' });
 });
+
+test('descarta las versiones que el aparato no puede descodificar', async ({ page }) => {
+  await page.goto('/');
+  const r = await page.evaluate(() => {
+    const v = (c, h) => ({ Id: h, MediaStreams: [{ Type: 'Video', Codec: c, Height: h }] });
+    const l = [v('hevc', 2160), v('hevc', 1080), v('h264', 480)];
+    const ok = codecsVideo().split(',');
+    return { ok, quedan: versionesReproducibles(l).map((m) => m.Id), ninguna: versionesReproducibles([v('vvc', 1)]).length };
+  });
+  expect(r.quedan).toEqual(r.ok.includes('hevc') ? [2160, 1080, 480] : [480]);
+  expect(r.ninguna).toBe(1); // si no hay ninguna compatible, se intenta igualmente
+});

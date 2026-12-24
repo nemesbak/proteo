@@ -52,9 +52,13 @@ test('reproduce en modo adaptativo y cambia de calidad', async ({ page }, info) 
     t: v.currentTime, alto: v.videoHeight, error: v.error && v.error.code }));
   try {
   await page.evaluate(async (id) => { reproducir(await api(`/Users/${ses.user}/Items/${id}`)); }, id);
-  await page.waitForFunction(() => typeof hls !== 'undefined' && hls && hls.levels && hls.levels.length > 1, null, { timeout: 30_000 });
-  await page.evaluate(() => { v.muted = true; return v.play(); });
-  await page.waitForFunction(() => v.currentTime > 3, null, { timeout: 30_000 });
+  // espera a que haya algo cargado (varias calidades, o una sola si el navegador no descodifica HEVC)
+  await page.waitForFunction(() => v.readyState >= 1 || (typeof hls !== 'undefined' && hls && hls.levels && hls.levels.length > 0), null, { timeout: 30_000 });
+  await page.evaluate(() => { v.muted = true; return v.play().catch(() => {}); });
+  await page.waitForFunction(() => v.currentTime > 3 && v.videoHeight > 0, null, { timeout: 30_000 });
+  const varias = await page.evaluate(() => !!(hls && hls.levels && hls.levels.length > 1));
+  console.log('Calidades disponibles en este navegador:', JSON.stringify(await estado()));
+  if (!varias) return; // un solo nivel compatible: con reproducir ya vale
   // cambio manual a la calidad más baja: tiene que notarse en pocos segundos
   const baja = await page.evaluate(() => { const hs = hls.levels.map((l) => l.height); hls.currentLevel = hs.indexOf(Math.min(...hs)); return Math.min(...hs); });
   await page.waitForFunction((h) => v.videoHeight === h, baja, { timeout: 20_000 });

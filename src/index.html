@@ -694,6 +694,8 @@ $('ficha').addEventListener('click',e=>{if(e.target===$('ficha'))history.back()}
 
 /* ═══════════ Reproductor ═══════════ */
 const v=$('v'),rep=$('rep');let hls=null,actual=null,tick=null,quieto=null;
+const codecVid=m=>{const v=(m.MediaStreams||[]).find(s=>s.Type==='Video');return v?String(v.Codec||'').toLowerCase().replace('h265','hevc').replace('avc','h264'):''};
+function versionesReproducibles(l){const ok=codecsVideo().split(','),b=l.filter(m=>ok.includes(codecVid(m)));return b.length?b:l}
 function codecsVideo(){const l=['h264'];const t=c=>window.MediaSource&&MediaSource.isTypeSupported(`video/mp4;codecs="${c}"`);
  if(t('hvc1.1.6.L120.90')||t('hev1.1.6.L120.90'))l.push('hevc');if(t('av01.0.08M.08'))l.push('av1');if(t('vp09.00.10.08'))l.push('vp9');return l.join(',')}
 async function siguienteEp(ep){try{const r=await api(`/Shows/${ep.SeriesId}/Episodes?UserId=${ses.user}&${QI}`);
@@ -759,8 +761,10 @@ async function emby(it,desde,audioIdx){
  const yo=actual;let r;
  try{r=await infoEmby(it,audioIdx!=null?{AudioStreamIndex:audioIdx}:{},true)}catch{aviso('No se pudo contactar con el servidor');history.back();return}
  if(actual!==yo)return;
- const fuentes=(r.MediaSources||[]).filter(m=>(m.MediaStreams||[]).some(s=>s.Type==='Video'));
- if(!fuentes.length){aviso('Este título no se puede reproducir aquí');history.back();return}
+ const todas=(r.MediaSources||[]).filter(m=>(m.MediaStreams||[]).some(s=>s.Type==='Video'));
+ if(!todas.length){aviso('Este título no se puede reproducir aquí');history.back();return}
+ // solo las versiones que este aparato sabe descodificar (sin recodificar en el servidor); si ninguna, se prueban todas
+ const fuentes=versionesReproducibles(todas);
  const mse=window.Hls&&Hls.isSupported();
  if(fuentes.length>1&&mse){ // ── varias versiones: calidad adaptativa
   const base=fuentes.slice().sort((x,y)=>(y.Bitrate||0)-(x.Bitrate||0));
