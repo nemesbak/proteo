@@ -31,12 +31,30 @@ svg{width:1.35em;height:1.35em;fill:currentColor;flex:none}
 @keyframes aparece{from{opacity:0}}@keyframes sube{from{opacity:0;transform:translateY(40px) scale(.98)}}
 .fade{animation:fade .5s var(--ease) both}
 .esq{background:linear-gradient(90deg,var(--s1) 0%,var(--s2) 50%,var(--s1) 100%);background-size:200% 100%;animation:brillo 1.4s linear infinite}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;height:46px;padding:0 24px;border-radius:var(--r-m);font-weight:650;white-space:nowrap;transition:transform .15s var(--ease),background var(--t),opacity var(--t)}
-.btn:active{transform:scale(.97)}
-.btn.pri{background:var(--txt);color:#000}.btn.pri:hover{background:#fff}
-.btn.sec{background:rgba(255,255,255,.14);backdrop-filter:blur(12px)}.btn.sec:hover{background:rgba(255,255,255,.22)}
-.btn.redondo{width:46px;padding:0;border-radius:50%;background:rgba(30,32,38,.6);box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)}
-.btn.redondo:hover{box-shadow:inset 0 0 0 2px #fff}.btn.redondo.on{color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.55em;height:48px;padding:0 26px;border-radius:var(--r-m);font-weight:650;letter-spacing:.005em;white-space:nowrap;-webkit-tap-highlight-color:transparent;user-select:none;
+ transition:transform .18s var(--ease),background .2s,color .2s,box-shadow .25s var(--ease),opacity .2s}
+.btn svg{width:1.25em;height:1.25em;flex:none}
+.btn:active{transform:scale(.96);transition-duration:.08s}
+.btn:disabled:not(.carga){opacity:.55}.btn:disabled{pointer-events:none}
+.btn.pri{background:var(--txt);color:#000;box-shadow:0 6px 20px -8px rgba(255,255,255,.35)}
+.btn.sec{background:rgba(255,255,255,.14);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.btn.redondo{width:48px;padding:0;border-radius:50%;background:rgba(30,32,38,.55);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 2px rgba(255,255,255,.4)}
+.btn.redondo.on{color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+@media (hover:hover){
+ .btn.pri:hover{background:#fff;box-shadow:0 10px 28px -8px rgba(255,255,255,.45)}
+ .btn.sec:hover{background:rgba(255,255,255,.24)}
+ .btn.redondo:hover{box-shadow:inset 0 0 0 2px #fff;background:rgba(255,255,255,.1)}
+ .btn:hover{transform:translateY(-1px)}
+}
+/* foco de teclado y mando: el botón se ilumina y crece un poco, como en las apps de tele */
+.btn:focus-visible{outline:none;transform:scale(1.035);box-shadow:0 0 0 3px var(--bg),0 0 0 5.5px var(--acc),0 12px 30px -10px rgba(255,79,90,.55)}
+.btn.sec:focus-visible{background:var(--txt);color:#000}
+.btn.redondo:focus-visible{background:var(--txt);color:#000;box-shadow:0 0 0 3px var(--bg),0 0 0 5.5px var(--acc)}
+.btn.redondo.on:focus-visible{color:var(--acc2)}
+/* mientras espera respuesta (entrar, cargar…) */
+.btn.carga{color:transparent!important;pointer-events:none}
+.btn.carga::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;border:2.5px solid rgba(0,0,0,.2);border-top-color:#000;animation:gira .7s linear infinite}
+.btn.sec.carga::after{border-color:rgba(255,255,255,.25);border-top-color:#fff}
 .chip{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:5px;font-size:var(--f-xs);font-weight:600;border:1px solid rgba(255,255,255,.28);color:var(--txt)}
 .chip.oro{background:var(--acc);color:var(--ink);border:0}
 .marca{display:flex;align-items:center;gap:9px;font-weight:750;font-size:18px;letter-spacing:.1px}
@@ -91,7 +109,7 @@ header.solido{background:rgba(10,11,15,.86);backdrop-filter:blur(18px) saturate(
 #hSub{font-weight:600;margin:-6px 0 12px}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;color:var(--txt2);font-size:var(--f-s);margin-bottom:14px}
 #hSin{margin:0 0 22px;color:rgba(244,245,248,.82);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:56ch}
-.acciones{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.acciones{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
 .prog{height:4px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden}.prog i{display:block;height:100%;background:var(--acc);border-radius:4px}
 #hProg{width:min(300px,100%);margin-bottom:6px}#hResta{color:var(--txt3);font-size:var(--f-xs);margin:0 0 16px}
 #puntos{position:absolute;right:var(--pad);bottom:clamp(70px,13vh,150px);display:flex;gap:6px}
@@ -211,8 +229,9 @@ header.solido{background:rgba(10,11,15,.86);backdrop-filter:blur(18px) saturate(
 .sup,.inf{padding:calc(16px + var(--st)) var(--pad) 16px;display:flex;align-items:center;gap:12px}
 .sup{background:linear-gradient(180deg,rgba(0,0,0,.72),transparent)}
 .inf{flex-direction:column;align-items:stretch;padding-top:34px;padding-bottom:calc(18px + var(--sb));background:linear-gradient(0deg,rgba(0,0,0,.82),transparent)}
-.ico{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;transition:background .2s,transform .15s}
-.ico:hover{background:rgba(255,255,255,.12)}.ico:active{transform:scale(.92)}
+.ico{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;-webkit-tap-highlight-color:transparent;transition:background .2s,transform .18s var(--ease),box-shadow .2s}
+@media (hover:hover){.ico:hover{background:rgba(255,255,255,.14);transform:scale(1.06)}}.ico:active{transform:scale(.9);transition-duration:.08s}
+.ico:focus-visible{outline:none;background:rgba(255,255,255,.2);transform:scale(1.1);box-shadow:0 0 0 2.5px var(--acc)}
 .ico.grande{width:78px;height:78px;background:rgba(255,255,255,.12);backdrop-filter:blur(12px)}.ico.grande svg{width:2.2em;height:2.2em}
 .centro{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:clamp(28px,9vw,110px);pointer-events:none}.centro>*{pointer-events:auto}
 .capa>.inf{grid-row:3}.capa>.sup{grid-row:1}
@@ -417,13 +436,13 @@ document.querySelectorAll('#srvs button').forEach(b=>b.onclick=()=>{srvElegido=b
 async function detectar(u){u=u.trim().replace(/\/+$/,'');if(!/^https?:/i.test(u))u='https://'+u;
  for(const base of [u,u+'/emby',u.replace(/\/emby$/,'')]){try{const r=await fetch(base+'/System/Info/Public');if(!r.ok)continue;const i=await r.json();
   if(i&&i.Id)return{srv:base,jf:/jellyfin/i.test(i.ProductName||''),nombreSrv:i.ServerName}}catch{}}return null}
-$('fAcc').onsubmit=async e=>{e.preventDefault();$('err').textContent='';$('bEntrar').disabled=true;
+$('fAcc').onsubmit=async e=>{e.preventDefault();$('err').textContent='';$('bEntrar').disabled=true;$('bEntrar').classList.add('carga');
  try{const u=$('srv').hidden?srvElegido:$('srv').value;const d=await detectar(u);if(!d)throw new Error('red');
   EMBY=d.srv;JF=d.jf;ses=null;
   const r=await api('/Users/AuthenticateByName',{method:'POST',body:JSON.stringify({Username:$('usr').value.trim(),Pw:$('pwd').value})});
   ses={token:r.AccessToken,user:r.User.Id,nombre:r.User.Name,srv:d.srv,jf:d.jf};guardarSes();localStorage.srvUlt=u;$('pwd').value='';arrancar()}
  catch(x){$('err').textContent=String(x.message).startsWith('4')?'Usuario o contraseña incorrectos':'No se pudo conectar con el servidor'}
- finally{$('bEntrar').disabled=false}};
+ finally{$('bEntrar').disabled=false;$('bEntrar').classList.remove('carga')}};
 /* varias cuentas guardadas en este aparato */
 const cuentas=()=>JSON.parse(localStorage.cuentas||'[]');
 function guardarSes(){localStorage.ses=JSON.stringify(ses);const l=cuentas().filter(c=>!(c.user===ses.user&&c.srv===ses.srv));l.unshift(ses);localStorage.cuentas=JSON.stringify(l.slice(0,8))}
