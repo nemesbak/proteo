@@ -37,7 +37,7 @@ Emby y Jellyfin ya permiten tener [varias versiones de una misma película](http
 | Saltar intro y créditos | ✅ capítulos con marcador¹ | ✅ segmentos de medios |
 | Tráileres locales | ✅ | ✅ |
 | Subtítulos de texto | ✅ | ✅ |
-| **Calidad adaptativa entre versiones** | ✅ probado | 🧪 sin probar todavía |
+| **Calidad adaptativa entre versiones** | ✅ probado | ✅ comprobado en el servidor |
 
 ¹ Los que crean complementos como *Credits Marker* o *Intro Skipper*.
 

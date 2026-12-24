@@ -2,6 +2,18 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado [semántico](https://semver.org/lang/es/).
 
+## [0.7.1] - 2026-12-24
+
+### Arreglado
+- **Modo adaptativo en Jellyfin.** Jellyfin 10.11+ devolvía un vídeo continuo en lugar de HLS para cada versión, y el cambio de calidad no podía funcionar. Ahora Proteo pide directamente su `master.m3u8` con copia de vídeo. Comprobado en un servidor real: las cuatro versiones salen alineadas (767 segmentos de 6 s en cada una) y sin recodificar.
+
+### Cambiado
+- Botones con más presencia: el foco del mando los ilumina, se hunden al pulsar y «Entrar» muestra un círculo de carga.
+
+### Añadido
+- Prueba automática que monta la emisión adaptativa en Emby y en Jellyfin simulados.
+- Pruebas nocturnas contra servidores reales (se activan con secretos del repositorio).
+
 ## [0.7.0] - 2026-12-24
 
 ### Añadido
