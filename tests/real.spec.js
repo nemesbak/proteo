@@ -63,6 +63,15 @@ test('reproduce en modo adaptativo y cambia de calidad', async ({ page }, info) 
   await page.waitForFunction(() => v.currentTime > 3 && v.videoHeight > 0, null, { timeout: 30_000 });
   const varias = await page.evaluate(() => !!(hls && hls.levels && hls.levels.length > 1));
   console.log('Calidades disponibles en este navegador:', JSON.stringify(await estado()));
+  // miniaturas al buscar: si el servidor las tiene, al pasar por la barra se ve la imagen
+  const hayMini = await page.evaluate(() => !!(actual && actual.mini));
+  if (hayMini) {
+    const caja = await page.locator('#linea').boundingBox();
+    await page.mouse.move(caja.x + caja.width * 0.5, caja.y + caja.height / 2);
+    await expect(page.locator('#mini')).toBeVisible();
+    await expect.poll(() => page.locator('#mini').evaluate((e) => e.style.backgroundImage)).toContain('blob:');
+  }
+  console.log('Miniaturas:', hayMini ? 'sí, y se ven al pasar por la barra' : 'el servidor no tiene para este título');
   if (!varias) return; // un solo nivel compatible: con reproducir ya vale
   // cambio manual a la calidad más baja: tiene que notarse en pocos segundos
   const baja = await page.evaluate(() => { const hs = hls.levels.map((l) => l.height); hls.currentLevel = hs.indexOf(Math.min(...hs)); return Math.min(...hs); });
