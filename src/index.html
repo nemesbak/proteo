@@ -224,8 +224,9 @@ header.solido{background:rgba(10,11,15,.86);backdrop-filter:blur(18px) saturate(
 #rep video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
 #rep video::cue{background:rgba(0,0,0,.6);color:#fff;font-family:system-ui,sans-serif;font-size:clamp(18px,2.4vw,40px);line-height:1.3}
 #rep.quieto{cursor:none}
-.capa{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;transition:opacity .3s var(--ease)}
-#rep.quieto .capa{opacity:0;pointer-events:none}
+.capa{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;transition:opacity .2s var(--ease)}
+.capa>.sup,.capa>.inf{transition:transform .2s var(--ease)}
+#rep.quieto .capa{opacity:0;pointer-events:none}#rep.quieto .sup{transform:translateY(-10px)}#rep.quieto .inf{transform:translateY(10px)}
 .sup,.inf{padding:calc(16px + var(--st)) var(--pad) 16px;display:flex;align-items:center;gap:12px}
 .sup{background:linear-gradient(180deg,rgba(0,0,0,.72),transparent)}
 .inf{flex-direction:column;align-items:stretch;padding-top:34px;padding-bottom:calc(18px + var(--sb));background:linear-gradient(0deg,rgba(0,0,0,.82),transparent)}
@@ -233,9 +234,15 @@ header.solido{background:rgba(10,11,15,.86);backdrop-filter:blur(18px) saturate(
 @media (hover:hover){.ico:hover{background:rgba(255,255,255,.14);transform:scale(1.06)}}.ico:active{transform:scale(.9);transition-duration:.08s}
 .ico:focus-visible{outline:none;background:rgba(255,255,255,.2);transform:scale(1.1);box-shadow:0 0 0 2.5px var(--acc)}
 .ico.grande{width:78px;height:78px;background:rgba(255,255,255,.12);backdrop-filter:blur(12px)}.ico.grande svg{width:2.2em;height:2.2em}
-.centro{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:clamp(28px,9vw,110px);pointer-events:none}.centro>*{pointer-events:auto}
 .capa>.inf{grid-row:3}.capa>.sup{grid-row:1}
-#rep.espera .centro #pp{opacity:0;pointer-events:none}#pp{transition:opacity .2s,background .2s,transform .15s}
+.barraT{display:flex;align-items:center;gap:14px}.barraT .linea{flex:1}
+#pulso{position:absolute;left:50%;top:50%;width:88px;height:88px;margin:-44px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;z-index:3}#pulso svg{width:2.4em;height:2.4em}
+#pulso.va{animation:pulso .5s var(--ease)}@keyframes pulso{0%{opacity:.95;transform:scale(.8)}100%{opacity:0;transform:scale(1.25)}}
+.salto{position:absolute;top:0;bottom:0;width:38%;display:grid;place-items:center;pointer-events:none;z-index:3;opacity:0}
+.salto.izq{left:0;border-radius:0 50% 50% 0/0 50% 50% 0}.salto.der{right:0;border-radius:50% 0 0 50%/50% 0 0 50%}
+.salto b{font-size:22px;font-weight:700;display:flex;align-items:center;gap:6px}.salto.izq b::before{content:"«"}.salto.der b::after{content:"»"}
+.salto.va{animation:salto .55s var(--ease)}@keyframes salto{0%{opacity:0;background:rgba(255,255,255,0)}25%{opacity:1;background:rgba(255,255,255,.1)}100%{opacity:0;background:rgba(255,255,255,0)}}
+@media (prefers-reduced-motion:reduce){#pulso.va,.salto.va,#panel{animation:none!important}.capa>.sup,.capa>.inf{transition:none}}
 #pantCarga{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#000;transition:opacity .5s var(--ease)}
 #pantCarga.fuera{opacity:0;pointer-events:none}
 #pantCarga img.f{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35;filter:blur(2px);transform:scale(1.03)}
@@ -260,12 +267,15 @@ header.solido{background:rgba(10,11,15,.86);backdrop-filter:blur(18px) saturate(
 .linea:hover #bola,.linea.arrastra #bola,.linea:focus-visible #bola{transform:translateX(-50%) scale(1)}
 #mini{position:absolute;bottom:58px;transform:translateX(-50%);width:240px;aspect-ratio:16/9;border-radius:8px;background:#000 no-repeat;box-shadow:0 0 0 2px rgba(255,255,255,.9),0 10px 30px rgba(0,0,0,.6);pointer-events:none}
 #globo{position:absolute;bottom:26px;transform:translateX(-50%);background:rgba(20,22,29,.95);padding:3px 8px;border-radius:6px;font-size:var(--f-xs);font-variant-numeric:tabular-nums;pointer-events:none}
-.mandos{display:flex;align-items:center;gap:4px;margin-top:4px}
-.tiempo{font-variant-numeric:tabular-nums;font-size:var(--f-s);color:var(--txt2);margin-right:10px}
-#vol{width:90px;accent-color:var(--acc)}@media (hover:none){#vol{display:none}}
+.mandos{display:flex;align-items:center;gap:6px;margin-top:6px}.esp{flex:1}
+.tiempo{font-variant-numeric:tabular-nums;font-size:var(--f-s);color:var(--txt2);min-width:4.5em;text-align:right}
+.volu{display:flex;align-items:center}#vol{width:0;opacity:0;accent-color:var(--acc);transition:width .2s var(--ease),opacity .2s}
+.volu:hover #vol,.volu:focus-within #vol{width:90px;opacity:1}@media (hover:none){#vol{display:none}}
 #cargando{position:absolute;inset:0;margin:auto;z-index:3;pointer-events:none}
 @keyframes gira{to{transform:rotate(1turn)}}
-#panel{position:absolute;right:var(--pad);bottom:calc(110px + var(--sb));width:min(340px,calc(100vw - 2*var(--pad)));max-height:62vh;overflow:auto;background:rgba(18,20,26,.94);backdrop-filter:blur(24px);border:1px solid var(--line);border-radius:var(--r-l);padding:10px;box-shadow:0 20px 60px rgba(0,0,0,.6);z-index:4}
+#panel{position:absolute;right:var(--pad);bottom:calc(110px + var(--sb));width:min(340px,calc(100vw - 2*var(--pad)));max-height:62vh;overflow:auto;background:rgba(18,20,26,.94);backdrop-filter:blur(24px);border:1px solid var(--line);border-radius:var(--r-l);padding:10px;box-shadow:0 20px 60px rgba(0,0,0,.6);z-index:4;animation:entra .2s var(--ease) both;transform-origin:bottom right}
+@keyframes entra{from{opacity:0;transform:translateY(12px) scale(.98)}}
+.enUso{float:right;font-weight:600;color:var(--txt3)}.enUso b{color:var(--acc)}
 #panel h4{margin:8px 10px 4px;font-size:var(--f-xs);font-weight:650;color:var(--txt3);letter-spacing:.5px}
 #panel button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;text-align:left;font-size:var(--f-s)}
 #panel button:hover,#panel button:focus-visible{background:rgba(255,255,255,.08);outline:none}
@@ -279,7 +289,7 @@ header.solido{background:rgba(10,11,15,.86);backdrop-filter:blur(18px) saturate(
 #sigEp small{color:var(--txt3);font-size:var(--f-xs);font-weight:650;letter-spacing:.4px}#sigEp b{display:block;margin:2px 0 10px;font-size:var(--f-s);line-height:1.3}
 #sigEp .btn{height:38px;padding:0 14px;font-size:var(--f-s)}
 #sigYa{position:relative;overflow:hidden}#sigYa i{position:absolute;left:0;top:0;bottom:0;background:rgba(0,0,0,.14);width:0}
-@media (max-width:600px){.ocultable{display:none}.ico.grande{width:66px;height:66px}#sigEp .im{display:none}}
+@media (max-width:600px){.ocultable{display:none}.mandos{gap:0}.mandos .ico{width:42px;height:42px}#sigEp .im{display:none}}
 </style></head>
 <body>
 
@@ -341,19 +351,15 @@ header.solido{background:rgba(10,11,15,.86);backdrop-filter:blur(18px) saturate(
   <div class="sup">
    <button class="ico" id="volver" aria-label="Volver"></button>
    <div class="rtit"><b id="rtit"></b><span id="rsub"></span></div>
-   <span class="etq ocultable" id="ered">Red <b id="ebw">–</b></span>
-   <span class="etq"><b id="eq">Auto</b></span>
-  </div>
-  <div class="centro">
-   <button class="ico ocultable" id="atras" aria-label="Atrás 10 segundos"></button>
-   <button class="ico grande" id="pp" aria-label="Reproducir o pausar"></button>
-   <button class="ico ocultable" id="alante" aria-label="Adelante 10 segundos"></button>
   </div>
   <div class="inf">
-   <div class="linea" id="linea" tabindex="0" role="slider" aria-label="Posición"><div class="pista" id="pista"><i id="cargado"></i><i id="visto"></i></div><span id="bola"></span><span id="mini" hidden></span><span id="globo" hidden></span></div>
+   <div class="barraT"><div class="linea" id="linea" tabindex="0" role="slider" aria-label="Posición"><div class="pista" id="pista"><i id="cargado"></i><i id="visto"></i></div><span id="bola"></span><span id="mini" hidden></span><span id="globo" hidden></span></div><span class="tiempo" id="tiempo" title="Tiempo restante">0:00</span></div>
    <div class="mandos">
-    <span class="tiempo" id="tiempo">0:00 / 0:00</span><span class="esp"></span>
-    <button class="ico" id="mute" aria-label="Silenciar"></button><input type="range" id="vol" min="0" max="1" step="0.05" value="1" aria-label="Volumen">
+    <button class="ico" id="pp" aria-label="Reproducir o pausar"></button>
+    <button class="ico" id="atras" aria-label="Atrás 10 segundos"></button>
+    <button class="ico" id="alante" aria-label="Adelante 10 segundos"></button>
+    <span class="volu"><button class="ico" id="mute" aria-label="Silenciar"></button><input type="range" id="vol" min="0" max="1" step="0.05" value="1" aria-label="Volumen"></span>
+    <span class="esp"></span>
     <button class="ico" id="bSig" aria-label="Siguiente episodio" hidden></button>
     <button class="ico" id="ajustes" aria-label="Audio, subtítulos y calidad"></button>
     <button class="ico ocultable" id="pip" aria-label="Imagen en imagen" hidden></button>
@@ -364,7 +370,8 @@ header.solido{background:rgba(10,11,15,.86);backdrop-filter:blur(18px) saturate(
  <button class="btn" id="bSaltar" hidden>Saltar intro</button>
  <div id="sigEp" hidden><div class="im"><img id="sigImg" alt=""></div><div><small>SIGUIENTE EPISODIO</small><b id="sigTit"></b>
   <div class="acciones"><button class="btn pri" id="sigYa"><i id="sigBar"></i><span id="sigN">Reproducir</span></button><button class="btn sec" id="sigNo">Ver créditos</button></div></div></div>
- <div id="panel" hidden><div id="secQ"><h4>CALIDAD</h4><div id="pq"></div></div><h4>AUDIO</h4><div id="pa"></div><div id="secS"><h4>SUBTÍTULOS</h4><div id="ps"></div></div></div>
+ <div id="pulso" aria-hidden="true"></div><div class="salto izq" id="sIzq" aria-hidden="true"><b>10</b></div><div class="salto der" id="sDer" aria-hidden="true"><b>10</b></div>
+ <div id="panel" hidden><div id="secQ"><h4>CALIDAD <span class="enUso"><b id="eq">Auto</b><span id="ered"> · Red <b id="ebw">–</b></span></span></h4><div id="pq"></div></div><h4>AUDIO</h4><div id="pa"></div><div id="secS"><h4>SUBTÍTULOS</h4><div id="ps"></div></div></div>
 </div>
 
 <script src="config.js" onerror="this.remove()"></script>
@@ -392,7 +399,7 @@ const ICO={play:S('M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6
  pc:S('M7 14H5v5h5v-2H7v-3Zm-2-4h2V7h3V5H5v5Zm12 7h-3v2h5v-5h-2v3ZM14 5v2h3v3h2V5h-5Z')};
 [['pcX','izq'],['volver','izq'],['atras','atras'],['alante','alante'],['bSig','sig'],['ajustes','ajustes'],['pip','pip'],['pc','pc'],['bBuscar','lupa'],['lupa','lupa']].forEach(([i,n])=>$(i).innerHTML=ICO[n]);
 $('hPlay').innerHTML=ICO.play+'<span>Reproducir</span>';$('hInfo').innerHTML=ICO.info+'Más información';
-const VERSION='0.8.2',CFG=window.PROTEO||{},SERVIDORES=CFG.servers||[];
+const VERSION='0.9.0',CFG=window.PROTEO||{},SERVIDORES=CFG.servers||[];
 const UA=navigator.userAgent,esIOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const APARATO=esIOS?'iPhone/iPad':/Android/.test(UA)?'Android':/Tizen|Web0S|webOS|SmartTV/i.test(UA)?'Smart TV':'Navegador';
 const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
@@ -925,11 +932,13 @@ let arrastrando=false;
 function pintaLinea(){const d=durReal();if(!d||arrastrando)return;const t=tiempoReal();
  const p=100*t/d+'%';$('visto').style.width=p;$('bola').style.left=p;
  let b=0;for(let i=0;i<v.buffered.length;i++)if(v.buffered.start(i)<=v.currentTime+1)b=v.buffered.end(i);$('cargado').style.width=(100*b/d)+'%';
- $('tiempo').textContent=hm(t)+' / '+hm(d)}
+ $('tiempo').textContent=resta(t,d)}
 pintaPP();pintaVol();
-const alternar=()=>{v.paused?v.play().catch(()=>{}):v.pause()};
+const resta=(t,d)=>'−'+hm(Math.max(0,d-t));
+const reanima=(el,c='va')=>{el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
+const alternar=()=>{const p=v.paused;p?v.play().catch(()=>{}):v.pause();$('pulso').innerHTML=p?ICO.play:ICO.pause;reanima($('pulso'))};
 function irA(t){const d=durReal();v.currentTime=Math.max(0,Math.min(d-1,t))}
-let tMini;const saltar=s=>{const t=Math.max(0,tiempoReal()+s);irA(t);aviso((s>0?'+':'−')+Math.abs(s)+' s');despertar();
+let tMini;const saltar=s=>{const t=Math.max(0,tiempoReal()+s);irA(t);const z=$(s>0?'sDer':'sIzq');z.querySelector('b').textContent=Math.abs(s);reanima(z);despertar();
  if(actual&&actual.mini){miniEn(t);clearTimeout(tMini);tMini=setTimeout(()=>{if(!arrastrando)$('mini').hidden=true},1200)}};
 $('pp').onclick=alternar;$('atras').onclick=()=>saltar(-10);$('alante').onclick=()=>saltar(10);$('volver').onclick=()=>history.back();
 $('mute').onclick=()=>{v.muted=!v.muted};$('vol').oninput=e=>{v.volume=+e.target.value;v.muted=false};
@@ -938,7 +947,7 @@ $('pip').onclick=()=>{document.pictureInPictureElement?document.exitPictureInPic
 $('ajustes').onclick=e=>{e.stopPropagation();$('panel').hidden=!$('panel').hidden;if(!$('panel').hidden){panel();const b=$('panel').querySelector('button:not(:disabled)');b&&b.focus()}};
 const linea=$('linea');
 const posDe=x=>{const r=linea.getBoundingClientRect();return Math.max(0,Math.min(1,(x-r.left)/r.width))*durReal()};
-function marca(t){const p=100*t/(durReal()||1)+'%';$('visto').style.width=p;$('bola').style.left=p;$('tiempo').textContent=hm(t)+' / '+hm(durReal())}
+function marca(t){const p=100*t/(durReal()||1)+'%';$('visto').style.width=p;$('bola').style.left=p;$('tiempo').textContent=resta(t,durReal())}
 linea.addEventListener('pointerdown',e=>{linea.setPointerCapture(e.pointerId);arrastrando=true;linea.classList.add('arrastra');marca(posDe(e.clientX))});
 linea.addEventListener('pointermove',e=>{const t=posDe(e.clientX),g=$('globo');g.hidden=false;g.textContent=hm(t);g.style.left=100*t/(durReal()||1)+'%';miniEn(t);if(arrastrando)marca(t)});
 linea.addEventListener('pointerleave',()=>{if(!arrastrando){$('globo').hidden=true;$('mini').hidden=true}});

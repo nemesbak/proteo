@@ -142,3 +142,28 @@ test('descarta las versiones que el aparato no puede descodificar', async ({ pag
   expect(r.quedan).toEqual(r.ok.includes('hevc') ? [2160, 1080, 480] : [480]);
   expect(r.ninguna).toBe(1); // si no hay ninguna compatible, se intenta igualmente
 });
+
+test('reproductor: mandos al estilo Netflix y efectos de salto y pausa', async ({ page }, info) => {
+  await montar(page, { jellyfin: true });
+  await entrar(page);
+  await expect(page.locator('#app')).toBeVisible();
+  await page.evaluate(async () => reproducir(await api(`/Users/${ses.user}/Items/p1`)));
+  await page.evaluate(() => { history.back = () => {}; $('cargando').hidden = true; $('pantCarga').classList.add('fuera'); despertar(true); });
+  // arriba solo volver y título; la calidad y la red van en el panel
+  await expect(page.locator('.sup .etq')).toHaveCount(0);
+  await expect(page.locator('#panel #eq')).toBeAttached();
+  // abajo: play a la izquierda, pantalla completa a la derecha, tiempo restante junto a la barra
+  const pp = await page.locator('#pp').boundingBox(), pc = await page.locator('#pc').boundingBox();
+  expect(pp.x).toBeLessThan(pc.x);
+  await page.evaluate(() => marca(60));
+  expect(await page.locator('#tiempo').textContent()).toMatch(/^−/);
+  await page.screenshot({ path: `test-results/reproductor-${info.project.name}.png` });
+  await page.locator('#alante').click();
+  await expect(page.locator('#sDer')).toHaveClass(/va/);
+  await page.locator('#pp').click();
+  await expect(page.locator('#pulso')).toHaveClass(/va/);
+  await page.locator('#ajustes').click();
+  await expect(page.locator('#panel')).toBeVisible();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `test-results/reproductor-panel-${info.project.name}.png` });
+});
