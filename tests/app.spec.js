@@ -262,3 +262,35 @@ test('envía a la tele con Chromecast y los mandos la controlan', async ({ page 
   await expect(page.locator('#enTele')).toBeHidden();
   expect(await page.evaluate(() => window.__cast.ordenes)).toEqual(['pp', 'seek', 'fin']);
 });
+
+test('aparatos y administración: mando a distancia, mensajes, escaneo y tareas', async ({ page }, info) => {
+  test.skip(info.project.name !== 'escritorio', 'basta con una pantalla');
+  await montar(page, { jellyfin: true });
+  const posts = [];
+  page.on('request', (r) => { if (r.method() !== 'GET' && r.method() !== 'OPTIONS') posts.push(r.method() + ' ' + new URL(r.url()).pathname + new URL(r.url()).search); });
+  await entrar(page);
+  await expect(page.locator('#app')).toBeVisible();
+  // usuario normal: solo sus aparatos
+  await page.evaluate(() => ver('aparatos'));
+  await expect(page.locator('#gSes .apa')).toHaveCount(1);
+  await expect(page.locator('#gSes')).toContainText('Tele del salón');
+  await page.locator('#gSes button[aria-label="Adelante 10 segundos"]').click();
+  await page.locator('#gSes button', { hasText: 'Parar' }).click();
+  await expect.poll(() => posts.join('\n')).toContain('/Sessions/s1/Playing/Seek?SeekPositionTicks=30100000000');
+  expect(posts.join('\n')).toContain('/Sessions/s1/Playing/Stop');
+  // administrador: todos los aparatos, mensajes, bibliotecas, tareas y usuarios
+  await expect(page.locator('#bAdmin')).toBeAttached();
+  await page.evaluate(() => ver('admin'));
+  await expect(page.locator('#gSes .apa')).toHaveCount(2);
+  await page.locator('#gSes .apa').first().locator('input').fill('Reinicio en 5 minutos');
+  await page.locator('#gSes .apa').first().locator('button', { hasText: 'Enviar' }).click();
+  await page.locator('#gLib button', { hasText: 'Buscar archivos nuevos' }).click();
+  await page.locator('#gTar button', { hasText: 'Ejecutar' }).click();
+  await expect(page.locator('#gUsr .apa')).toHaveCount(2);
+  await expect.poll(() => posts.join('\n')).toContain('POST /ScheduledTasks/Running/t1');
+  expect(posts.join('\n')).toContain('POST /Sessions/s1/Message');
+  expect(posts.join('\n')).toContain('POST /Library/Refresh');
+  await page.screenshot({ path: 'test-results/admin.png', fullPage: true });
+  await page.evaluate(() => ver('inicio'));
+  await expect(page.locator('#gestion')).toBeHidden();
+});

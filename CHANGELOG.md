@@ -2,6 +2,16 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado [semántico](https://semver.org/lang/es/).
 
+## [0.13.0] - 2026-12-25
+
+### Añadido
+- **Aparatos y mando** (menú de la cuenta): tus otros aparatos abiertos (tele, móvil, app oficial…), con lo que están viendo. Desde aquí se pausan, se adelantan o atrasan 10 s y se paran. Se refresca cada 5 s solo mientras la página está a la vista.
+- **Administrar servidor** (solo cuentas de administrador):
+  - quién está viendo ahora en todo el servidor, con mensajes a cualquier aparato y el mismo mando a distancia;
+  - bibliotecas: buscar archivos nuevos en todas o escanear una;
+  - tareas programadas: estado, última ejecución, ejecutar o detener;
+  - usuarios ordenados por última actividad.
+
 ## [0.12.0] - 2026-12-25
 
 ### Añadido

@@ -32,7 +32,16 @@ export function responder(metodo, url, cuerpo, { jellyfin = false } = {}) {
     if (JSON.parse(cuerpo || '{}').Pw !== 'buena') return { status: 401 };
     return json({ AccessToken: 'falso', User: { Id: 'u1', Name: 'Ana' } });
   }
-  if (p === '/Users/u1') return json({ Id: 'u1', Name: 'Ana', Policy: {} });
+  if (p === '/Users/u1') return json({ Id: 'u1', Name: 'Ana', Policy: { IsAdministrator: true } });
+  if (p === '/Users') return json([{ Id: 'u1', Name: 'Ana', Policy: { IsAdministrator: true }, LastActivityDate: new Date().toISOString() }, { Id: 'u2', Name: 'Luis', Policy: {} }]);
+  if (p === '/Sessions') return json([
+    { Id: 's1', DeviceId: 'tele', DeviceName: 'Tele del salón', Client: 'Emby Android TV', UserId: 'u1', UserName: 'Ana', SupportsRemoteControl: true,
+      NowPlayingItem: { Name: 'Mar de Fondo', RunTimeTicks: 60e9 }, PlayState: { PositionTicks: 30e9, IsPaused: false } },
+    { Id: 's2', DeviceId: 'movil', DeviceName: 'Móvil de Luis', Client: 'Jellyfin iOS', UserId: 'u2', UserName: 'Luis', LastActivityDate: new Date().toISOString() }]);
+  if (/^\/Sessions\/\w+\/(Playing\/\w+|Message)$/.test(p) && metodo === 'POST') return { status: 204 };
+  if (p === '/Library/VirtualFolders') return json([{ Name: 'Películas', ItemId: 'lib1', CollectionType: 'movies', Locations: ['/media/pelis'] }]);
+  if (p === '/Library/Refresh' || /^\/ScheduledTasks\/Running\//.test(p)) return { status: 204 };
+  if (p === '/ScheduledTasks') return json([{ Id: 't1', Name: 'Escanear bibliotecas', Category: 'Biblioteca', State: 'Idle', LastExecutionResult: { Status: 'Completed', EndTimeUtc: new Date().toISOString() } }]);
   if (/\/Views$/.test(p)) return json({ Items: [{ Id: 'lib1', Name: 'Películas', CollectionType: 'movies' }] });
   // Reproducción: p1 tiene dos versiones. Jellyfin devuelve un vídeo continuo (/stream) como hace el real;
   // Emby devuelve su master.m3u8.
