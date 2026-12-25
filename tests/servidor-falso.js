@@ -33,6 +33,7 @@ export function responder(metodo, url, cuerpo, { jellyfin = false } = {}) {
     return json({ AccessToken: 'falso', User: { Id: 'u1', Name: 'Ana' } });
   }
   if (p === '/Users/u1') return json({ Id: 'u1', Name: 'Ana', Policy: { IsAdministrator: true } });
+  if (/^\/Users\/\w+\/Policy$/.test(p) && metodo === 'POST') return { status: 204 };
   if (p === '/Users') return json([{ Id: 'u1', Name: 'Ana', Policy: { IsAdministrator: true }, LastActivityDate: new Date().toISOString() }, { Id: 'u2', Name: 'Luis', Policy: {} }]);
   if (p === '/Sessions') return json([
     { Id: 's1', DeviceId: 'tele', DeviceName: 'Tele del salón', Client: 'Emby Android TV', UserId: 'u1', UserName: 'Ana', SupportsRemoteControl: true,

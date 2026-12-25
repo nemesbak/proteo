@@ -288,6 +288,20 @@ test('aparatos y administración: mando a distancia, mensajes, escaneo y tareas'
   await page.locator('#gLib button', { hasText: 'Buscar archivos nuevos' }).click();
   await page.locator('#gTar button', { hasText: 'Ejecutar' }).click();
   await expect(page.locator('#gUsr .apa')).toHaveCount(2);
+  // la cuenta propia (administradora) no se puede desactivar; la de Luis sí, con un segundo toque y sin tocar más permisos
+  await expect(page.locator('#gUsr .apa').first().locator('button')).toHaveCount(0);
+  const pol = [];
+  await page.route(SRV + '/**/Users/u2/Policy', (r) => { pol.push(r.request().postDataJSON()); r.fulfill({ status: 204 }); });
+  const des = page.locator('#gUsr .apa', { hasText: 'Luis' }).locator('button');
+  await des.click();
+  await expect(des).toHaveText('Toca otra vez para desactivar');
+  expect(pol.length).toBe(0);
+  await des.click();
+  await expect(page.locator('#gUsr .apa', { hasText: 'Luis' })).toContainText('Desactivado');
+  expect(pol).toEqual([{ IsDisabled: true }]);
+  await page.locator('#gUsr .apa', { hasText: 'Luis' }).locator('button', { hasText: 'Activar cuenta' }).click();
+  await expect.poll(() => pol.length).toBe(2);
+  expect(pol[1]).toEqual({ IsDisabled: false });
   await expect.poll(() => posts.join('\n')).toContain('POST /ScheduledTasks/Running/t1');
   expect(posts.join('\n')).toContain('POST /Sessions/s1/Message');
   expect(posts.join('\n')).toContain('POST /Library/Refresh');

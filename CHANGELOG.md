@@ -2,6 +2,11 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado [semántico](https://semver.org/lang/es/).
 
+## [0.15.0] - 2026-12-25
+
+### Añadido
+- **Activar y desactivar cuentas** desde Administrar servidor. Desactivar pide un segundo toque. Solo cambia ese ajuste y deja igual el resto de permisos de la cuenta. Ni las cuentas de administrador ni la tuya propia se pueden desactivar.
+
 ## [0.14.1] - 2026-12-25
 
 ### Añadido

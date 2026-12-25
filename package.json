@@ -1,6 +1,6 @@
 {
   "name": "proteo",
-  "version": "0.14.1",
+  "version": "0.15.0",
   "private": true,
   "description": "Cliente adaptativo para Emby y Jellyfin",
   "license": "MIT",

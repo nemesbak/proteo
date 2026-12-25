@@ -435,7 +435,7 @@ const ICO={play:S('M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6
  pc:S('M7 14H5v5h5v-2H7v-3Zm-2-4h2V7h3V5H5v5Zm12 7h-3v2h5v-5h-2v3ZM14 5v2h3v3h2V5h-5Z')};
 [['pcX','izq'],['volver','izq'],['atras','atras'],['alante','alante'],['bSig','sig'],['ajustes','ajustes'],['pip','pip'],['bTele','tele'],['etIco','tele'],['pc','pc'],['bBuscar','lupa'],['lupa','lupa']].forEach(([i,n])=>$(i).innerHTML=ICO[n]);
 $('hPlay').innerHTML=ICO.play+'<span>Reproducir</span>';$('hInfo').innerHTML=ICO.info+'Más información';
-const VERSION='0.14.1',CFG=window.PROTEO||{},SERVIDORES=CFG.servers||[];
+const VERSION='0.15.0',CFG=window.PROTEO||{},SERVIDORES=CFG.servers||[];
 const UA=navigator.userAgent,esIOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const APARATO=esIOS?'iPhone/iPad':/Android/.test(UA)?'Android':/Tizen|Web0S|webOS|SmartTV/i.test(UA)?'Smart TV':'Navegador';
 const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
@@ -558,6 +558,14 @@ $('bAparatos').onclick=()=>ver('aparatos');$('bAdmin').onclick=()=>ver('admin');
 let tGest=null;const ticks=s=>Math.round(s*1e7);
 const fecha=d=>{if(!d)return'nunca';const m=(Date.now()-new Date(d))/6e4;return m<2?'ahora':m<60?`hace ${Math.round(m)} min`:m<1440?`hace ${Math.round(m/60)} h`:`hace ${Math.round(m/1440)} d`};
 function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+// activar o desactivar una cuenta: solo cambia IsDisabled y deja el resto de permisos como están; pide un segundo toque
+function accCuenta(u,c){const acc=el('div','acc'),p=u.Policy||{};let pide=0,tPide;
+ const b=boton(p.IsDisabled?'Activar cuenta':'Desactivar cuenta',async()=>{
+  if(!p.IsDisabled&&!pide){pide=1;b.textContent='Toca otra vez para desactivar';tPide=setTimeout(()=>{pide=0;b.textContent='Desactivar cuenta'},4000);return}
+  clearTimeout(tPide);pide=0;const n=Object.assign({},p,{IsDisabled:!p.IsDisabled});
+  await api(`/Users/${u.Id}/Policy`,{method:'POST',body:JSON.stringify(n)});u.Policy=n;
+  c.querySelector('.cabA small').textContent=n.IsDisabled?'Desactivado':'Usuario';aviso(n.IsDisabled?u.Name+' ya no puede entrar':u.Name+' puede volver a entrar');acc.replaceWith(accCuenta(u,c))});
+ acc.append(b);return acc}
 function boton(html,fn,etq){const b=el('button',null,html);if(etq)b.setAttribute('aria-label',etq);b.onclick=async()=>{b.disabled=true;try{await fn()}catch{aviso('No se pudo')}finally{b.disabled=false}};return b}
 const orden=(id,cmd,q='')=>api(`/Sessions/${id}/Playing/${cmd}${q}`,{method:'POST'});
 function tarjetaSesion(x,admin){const c=el('div','apa'),np=x.NowPlayingItem,ps=x.PlayState||{};
@@ -597,7 +605,7 @@ async function admin(){if(!ses.admin){ver('inicio');return}
   const acc=el('div','acc');acc.append(t.State==='Running'?boton('Detener',async()=>{await api(`/ScheduledTasks/Running/${t.Id}`,{method:'DELETE'});aviso('Detenida')}):boton('Ejecutar',async()=>{await api(`/ScheduledTasks/Running/${t.Id}`,{method:'POST'});aviso('En marcha: '+t.Name)}));c.append(acc);gt.append(c)});
  const gu=$('gUsr'),usO=usr.slice().sort((a,b)=>new Date(b.LastActivityDate||0)-new Date(a.LastActivityDate||0));
  usO.forEach((u,i)=>{const c=el('div','apa'),p=u.Policy||{};
-  c.append(el('div','cabA',`<b>${esc(u.Name)}</b><small>${p.IsAdministrator?'Administrador':p.IsDisabled?'Desactivado':'Usuario'}</small>`),el('p',null,'Última actividad: '+fecha(u.LastActivityDate)));if(i>=24)c.hidden=true;gu.append(c)});
+  c.append(el('div','cabA',`<b>${esc(u.Name)}</b><small>${p.IsAdministrator?'Administrador':p.IsDisabled?'Desactivado':'Usuario'}</small>`),el('p',null,'Última actividad: '+fecha(u.LastActivityDate)));if(!p.IsAdministrator&&u.Id!==ses.user)c.append(accCuenta(u,c));if(i>=24)c.hidden=true;gu.append(c)});
  if(usO.length>24){const m=el('button','btn sec','Ver los '+usO.length+' usuarios');m.style.marginTop='12px';m.onclick=()=>{gu.querySelectorAll('.apa[hidden]').forEach(x=>x.hidden=false);m.remove()};gu.after(m)}}
 $('otraC').onclick=()=>{const c=ses;ses=null;localStorage.removeItem('ses');$('app').hidden=true;$('acceso').hidden=false;pintaSrv();pintaCuentas();$('usr').focus()};
 function pintaOtras(){const o=$('otrasC');o.innerHTML='';cuentas().filter(c=>!(ses&&c.user===ses.user&&c.srv===ses.srv)).forEach(c=>{const b=document.createElement('button');b.textContent='Cambiar a '+(c.nombre||'otra cuenta')+(c.jf?' (Jellyfin)':'');b.onclick=()=>{$('menuUsr').hidden=true;usarCuenta(c)};o.appendChild(b)})}
