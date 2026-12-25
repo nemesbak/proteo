@@ -435,7 +435,7 @@ const ICO={play:S('M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6
  pc:S('M7 14H5v5h5v-2H7v-3Zm-2-4h2V7h3V5H5v5Zm12 7h-3v2h5v-5h-2v3ZM14 5v2h3v3h2V5h-5Z')};
 [['pcX','izq'],['volver','izq'],['atras','atras'],['alante','alante'],['bSig','sig'],['ajustes','ajustes'],['pip','pip'],['bTele','tele'],['etIco','tele'],['pc','pc'],['bBuscar','lupa'],['lupa','lupa']].forEach(([i,n])=>$(i).innerHTML=ICO[n]);
 $('hPlay').innerHTML=ICO.play+'<span>Reproducir</span>';$('hInfo').innerHTML=ICO.info+'Más información';
-const VERSION='0.14.0',CFG=window.PROTEO||{},SERVIDORES=CFG.servers||[];
+const VERSION='0.14.1',CFG=window.PROTEO||{},SERVIDORES=CFG.servers||[];
 const UA=navigator.userAgent,esIOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const APARATO=esIOS?'iPhone/iPad':/Android/.test(UA)?'Android':/Tizen|Web0S|webOS|SmartTV/i.test(UA)?'Smart TV':'Navegador';
 const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
@@ -503,7 +503,15 @@ $('salir').onclick=()=>cerrarSesion(true);
 const listaDesc=()=>{try{return JSON.parse(localStorage.descargas||'[]')}catch{return[]}};
 const guardaDesc=l=>{localStorage.descargas=JSON.stringify(l)};
 const gb=b=>b>=1e9?(b/1e9).toFixed(1).replace('.',',')+' GB':Math.round(b/1e6)+' MB';
-function guardaPosLocal(id,t){const l=listaDesc(),d=l.find(x=>x.id===id);if(d&&t>0){d.pos=t;guardaDesc(l)}}
+function guardaPosLocal(id,t){const l=listaDesc(),d=l.find(x=>x.id===id);if(d&&t>0){d.pos=t;d.pend=1;guardaDesc(l)}}
+// lo visto sin conexión se cuenta al servidor en cuanto vuelve la red (posición y, si se terminó, visto)
+let sincronizando=false;
+async function sincDesc(){if(sincronizando||!ses||!navigator.onLine)return;sincronizando=true;
+ try{for(const d of listaDesc().filter(x=>x.pend&&x.srv===EMBY&&x.user===ses.user)){
+  const ok=await api('/Sessions/Playing/Stopped',{method:'POST',body:JSON.stringify({ItemId:d.id,PositionTicks:Math.round(d.pos*1e7),PlayMethod:'DirectPlay'})}).then(()=>1,()=>0);
+  if(!ok)break;const l=listaDesc(),x=l.find(y=>y.id===d.id&&y.srv===d.srv);if(x&&x.pos===d.pos){delete x.pend;guardaDesc(l)}}}
+ finally{sincronizando=false}}
+addEventListener('online',()=>sincDesc());
 async function bajarTitulo(it){if(!DESC)return;if(listaDesc().some(d=>d.id===it.Id&&d.srv===EMBY)){aviso('Ya está en Descargas');return}
  try{const r=await infoEmby(it,{},true),todas=(r.MediaSources||[]).filter(m=>(m.MediaStreams||[]).some(s=>s.Type==='Video'));if(!todas.length)throw 0;
   const alto=m=>((m.MediaStreams.find(s=>s.Type==='Video')||{}).Height)||0,tope=+(localStorage.calDesc||1080);
@@ -643,6 +651,7 @@ async function inicio(silencio){
   api(`/Users/${ses.user}/Items?Filters=IsFavorite&Recursive=true&IncludeItemTypes=Movie,Series&SortBy=DateCreated&SortOrder=Descending&Limit=30&${QI}`)])}
  catch(e){if(tk===vTok&&DESC&&listaDesc().length){aviso('Sin conexión: aquí tienes tus descargas');ver('descargas')}return}
  const [vistas,resume,nextup,favs]=res;
+ if(DESC)sincDesc();
  if(vistas)LIBS=vistas.Items.filter(v=>['movies','tvshows'].includes(v.CollectionType)&&!EXCLUIR.test(v.Name));
  const ultimos=await Promise.all(LIBS.map(l=>api(`/Users/${ses.user}/Items/Latest?ParentId=${l.Id}&Limit=24&GroupItems=true&${QI}`).catch(()=>[])));
  if(tk!==vTok)return;
@@ -1053,6 +1062,8 @@ async function parar(a){clearInterval(tick);ocultarSig();
  const p=informe('/Stopped',null,a);
  if(a&&a.ms)(a.niveles?a.niveles.map(n=>n.psid):[a.psid]).forEach(borrarCod);
  await p;if(actual===a)actual=null;if(hls){hls.destroy();hls=null}v.querySelectorAll('track').forEach(t=>t.remove());v.removeAttribute('src');v.load()}
+// si la pantalla completa llega tarde (el reproductor ya se cerró) se deshace: si no, tapa toda la app
+document.addEventListener('fullscreenchange',()=>{if(rep.hidden&&document.fullscreenElement===rep)document.exitFullscreen().catch(()=>{})});
 async function cerrar(){
  if(rep.hidden)return;finTele(false);const a=actual;actual=null;rep.hidden=true;dormir(0);v.playbackRate=v.defaultPlaybackRate=1;clearTimeout(tPausa);$('pausaInfo').classList.remove('on');rep.classList.remove('pausaLarga','espera');$('panel').hidden=true;$('bSaltar').hidden=true;
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});

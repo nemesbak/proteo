@@ -2,6 +2,14 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado [semántico](https://semver.org/lang/es/).
 
+## [0.14.1] - 2026-12-25
+
+### Añadido
+- Lo que ves sin conexión cuenta en el servidor en cuanto vuelve la red: la posición para seguir en otro aparato y, si lo terminaste, marcado como visto.
+
+### Arreglado
+- Si cerrabas el reproductor justo al abrirlo, la pantalla completa entraba un instante después y la app dejaba de responder a los toques.
+
 ## [0.14.0] - 2026-12-25
 
 ### Añadido

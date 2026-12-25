@@ -213,6 +213,7 @@ test('reproductor: velocidad y temporizador; ficha: marcar como visto', async ({
   await expect(page.locator('#pm button', { hasText: 'Al terminar' })).toHaveClass(/on/);
   expect(await page.evaluate(() => modoDormir)).toBe('fin');
   await page.evaluate(() => cerrar());
+  await expect(page.locator('#rep')).toBeHidden();
   expect(await page.evaluate(() => [modoDormir, v.playbackRate])).toEqual([0, 1]);
 });
 
@@ -330,7 +331,30 @@ test('descargas (app de Android): baja en MP4 sin recodificar, se ve sin conexi�
   await page.locator('#gDesc button', { hasText: 'Ver' }).click();
   await expect.poll(() => page.evaluate(() => v.src)).toContain('_capacitor_file_/datos/');
   await page.evaluate(() => cerrar());
+  await expect(page.locator('#rep')).toBeHidden();
   await page.locator('#gDesc button', { hasText: 'Borrar' }).click();
   await expect(page.locator('#gDesc .apa')).toHaveCount(0);
   expect(await page.evaluate(() => window.__desc.borradas.length)).toBeGreaterThan(0);
+});
+
+test('descargas: lo visto sin conexión se cuenta al servidor al volver la red', async ({ page }, info) => {
+  test.skip(info.project.name !== 'movil', 'es cosa del móvil');
+  await page.addInitScript(() => {
+    window.Capacitor = { isPluginAvailable: (n) => n === 'Descargas', Plugins: { Descargas: {
+      estado: async ({ ids }) => ({ lista: ids.map((id) => ({ id, estado: 'lista' })) }), espacio: async () => ({ libre: 1e9 }) } } };
+  });
+  await montar(page, { jellyfin: true });
+  const enviados = [];
+  await page.route(SRV + '/**/Sessions/Playing/Stopped', (r) => { enviados.push(r.request().postDataJSON()); r.fulfill({ status: 204 }); });
+  await entrar(page);
+  await expect(page.locator('#app')).toBeVisible();
+  await page.evaluate(() => {
+    localStorage.descargas = JSON.stringify([{ id: 'p1', srv: EMBY, user: ses.user, t: 'Mar de Fondo', pos: 0, estado: 'lista' }]);
+    guardaPosLocal('p1', 125);
+  });
+  await page.evaluate(() => sincDesc());
+  expect(enviados).toEqual([expect.objectContaining({ ItemId: 'p1', PositionTicks: 1250000000 })]);
+  expect(await page.evaluate(() => JSON.parse(localStorage.descargas)[0].pend)).toBeUndefined();
+  await page.evaluate(() => sincDesc()); // ya no queda nada pendiente
+  expect(enviados.length).toBe(1);
 });
