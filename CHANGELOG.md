@@ -2,6 +2,16 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado [semántico](https://semver.org/lang/es/).
 
+## [0.14.0] - 2026-12-25
+
+### Añadido
+- **Descargas para ver sin conexión** (app de Android): botón de descarga en la ficha de las películas y junto a cada episodio.
+  - El servidor solo reempaqueta a MP4, sin recodificar el vídeo. Se baja la mejor versión que el móvil sabe reproducir hasta la calidad elegida (720p, 1080p o máxima), con el audio en tu idioma, tus subtítulos y el cartel.
+  - Usa el gestor de descargas de Android: sigue con la app cerrada, se reanuda sola y avisa al terminar.
+  - Por defecto solo baja con wifi; se puede permitir usar datos móviles. Antes de empezar comprueba que hay sitio.
+  - Página **Descargas** con el progreso, ver o seguir por donde ibas, y borrar.
+  - Si abres la app sin conexión, va directa a tus descargas.
+
 ## [0.13.0] - 2026-12-25
 
 ### Añadido

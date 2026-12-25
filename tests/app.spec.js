@@ -294,3 +294,43 @@ test('aparatos y administración: mando a distancia, mensajes, escaneo y tareas'
   await page.evaluate(() => ver('inicio'));
   await expect(page.locator('#gestion')).toBeHidden();
 });
+
+test('descargas (app de Android): baja en MP4 sin recodificar, se ve sin conexión y se borra', async ({ page }, info) => {
+  test.skip(info.project.name !== 'movil', 'es cosa del móvil');
+  await page.addInitScript(() => {
+    const reg = (window.__desc = { bajadas: [], borradas: [] });
+    window.Capacitor = {
+      isPluginAvailable: (n) => n === 'Descargas',
+      convertFileSrc: (r) => 'http://localhost/_capacitor_file_' + r,
+      Plugins: { Descargas: {
+        bajar: async (o) => { reg.bajadas.push(o); return { id: reg.bajadas.length, ruta: '/datos/' + o.nombre }; },
+        estado: async ({ ids }) => ({ lista: ids.map((id) => ({ id, estado: 'lista', bajado: 9e8, total: 9e8 })) }),
+        borrar: async (o) => { reg.borradas.push(o); },
+        espacio: async () => ({ libre: 64e9 }) } } };
+  });
+  await montar(page, { jellyfin: true });
+  await entrar(page);
+  await expect(page.locator('#app')).toBeVisible();
+  await expect(page.locator('#tabs button[data-v="descargas"]')).toBeAttached();
+  await page.evaluate(async () => abrirFicha(await api(`/Users/${ses.user}/Items/p1`)));
+  await page.locator('#fBajar').click();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.descargas || '[]').length)).toBe(1);
+  const v = await page.evaluate(() => window.__desc.bajadas[0]);
+  expect(v.url).toContain('/stream.mp4?');
+  expect(v.url).toContain('VideoCodec=copy');
+  expect(v.nombre).toMatch(/\.mp4$/);
+  expect(v.datos).toBe(false); // por defecto, solo con wifi
+  // sin conexión: al abrir la app va directa a Descargas
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
+  await page.route('**/config.js', (r) => r.fulfill({ status: 404 }));
+  await page.route(SRV + '/**', (r) => r.abort());
+  await page.reload();
+  await expect(page.locator('#pTit')).toHaveText('Descargas');
+  await expect(page.locator('#gDesc .apa')).toHaveCount(1);
+  await page.locator('#gDesc button', { hasText: 'Ver' }).click();
+  await expect.poll(() => page.evaluate(() => v.src)).toContain('_capacitor_file_/datos/');
+  await page.evaluate(() => cerrar());
+  await page.locator('#gDesc button', { hasText: 'Borrar' }).click();
+  await expect(page.locator('#gDesc .apa')).toHaveCount(0);
+  expect(await page.evaluate(() => window.__desc.borradas.length)).toBeGreaterThan(0);
+});
