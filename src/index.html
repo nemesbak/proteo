@@ -435,7 +435,7 @@ const ICO={play:S('M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6
  pc:S('M7 14H5v5h5v-2H7v-3Zm-2-4h2V7h3V5H5v5Zm12 7h-3v2h5v-5h-2v3ZM14 5v2h3v3h2V5h-5Z')};
 [['pcX','izq'],['volver','izq'],['atras','atras'],['alante','alante'],['bSig','sig'],['ajustes','ajustes'],['pip','pip'],['bTele','tele'],['etIco','tele'],['pc','pc'],['bBuscar','lupa'],['lupa','lupa']].forEach(([i,n])=>$(i).innerHTML=ICO[n]);
 $('hPlay').innerHTML=ICO.play+'<span>Reproducir</span>';$('hInfo').innerHTML=ICO.info+'Más información';
-const VERSION='0.15.0',CFG=window.PROTEO||{},SERVIDORES=CFG.servers||[];
+const VERSION='0.15.1',CFG=window.PROTEO||{},SERVIDORES=CFG.servers||[];
 const UA=navigator.userAgent,esIOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const APARATO=esIOS?'iPhone/iPad':/Android/.test(UA)?'Android':/Tizen|Web0S|webOS|SmartTV/i.test(UA)?'Smart TV':'Navegador';
 const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
@@ -500,6 +500,8 @@ function cerrarSesion(olvidar){if(ses){fetch(EMBY+'/Sessions/Logout',{method:'PO
  ses=null;localStorage.removeItem('ses');LIBS=null;pintaSrv();pintaCuentas();$('app').hidden=true;$('rep').hidden=true;$('ficha').hidden=true;$('acceso').hidden=false;$('usr').focus()}
 $('salir').onclick=()=>cerrarSesion(true);
 /* ═══════════ Descargas (solo en la app de Android) ═══════════ */
+// los archivos bajados los sirve la app nativa en /_proteo_/ (con saltos por rangos; ver ClienteLocal.java)
+const rutaLocal=r=>location.origin+'/_proteo_/'+encodeURIComponent(String(r).split('/').pop());
 const listaDesc=()=>{try{return JSON.parse(localStorage.descargas||'[]')}catch{return[]}};
 const guardaDesc=l=>{localStorage.descargas=JSON.stringify(l)};
 const gb=b=>b>=1e9?(b/1e9).toFixed(1).replace('.',',')+' GB':Math.round(b/1e6)+' MB';
@@ -543,7 +545,7 @@ function descargas(){$('pTit').textContent='Descargas';$('cajaBus').hidden=true;
  vigilaDesc()}
 function pintaDesc(){const gd=$('gDesc');if(!gd||vista!=='descargas')return;const l=listaDesc();
  gd.replaceChildren(...l.map(d=>{const c=el('div','apa desc'),pc=d.total?Math.min(100,100*(d.bajado||0)/d.total):0;
-  c.append(d.cartel&&d.cartel.ruta?Object.assign(el('img'),{src:Capacitor.convertFileSrc(d.cartel.ruta),alt:''}):el('div','sinI'));
+  c.append(d.cartel&&d.cartel.ruta?Object.assign(el('img'),{src:rutaLocal(d.cartel.ruta),alt:''}):el('div','sinI'));
   c.append(el('div','cabA',`<b>${esc(d.serie||d.t)}</b><small>${d.alto?(d.alto>=2000?'4K':d.alto+'p'):''}</small>`));
   c.append(el('p',null,esc([d.ep&&d.ep+' · '+d.t,d.estado==='lista'?gb(d.total||d.tam):d.estado==='fallo'?'Falló la descarga':d.estado==='pausa'?'En pausa (esperando red)':'Descargando '+Math.round(pc)+' %'].filter(Boolean).join(' · '))));
   if(d.estado!=='lista'&&d.estado!=='fallo')c.append(el('div','prog',`<i style="width:${pc}%"></i>`));
@@ -897,8 +899,8 @@ async function reproducir(it,desde){
  clearTimeout(heroT);$('panel').hidden=true;$('cargando').hidden=true;pantallaCarga(it);$('bSaltar').hidden=true;$('sigEp').hidden=true;despertar();
  $('rtit').textContent=it.SeriesName||it.Name;$('rsub').textContent=it.Type==='Episode'?epTxt(it)+' · '+it.Name:[it.ProductionYear,it.RunTimeTicks&&durTxt(it.RunTimeTicks)].filter(Boolean).join(' · ');
  if(it.local){const d=it.local,yo=actual={it,psid:uid(),ms:null,audio:null,modo:'DirectPlay',marcas:d.marcas||{},sig:null,subs:[],sub:-1};$('bSig').hidden=true;$('mini').hidden=true;yo.mini=null;pintaMarcas();
-  cargar(Capacitor.convertFileSrc(d.ruta),desde,false,true);
-  if(d.sub&&d.sub.ruta){const t=document.createElement('track');t.kind='subtitles';t.label=d.sub.nombre||'Subtítulos';t.src=Capacitor.convertFileSrc(d.sub.ruta);t.default=true;v.appendChild(t);t.track.mode='showing'}
+  cargar(rutaLocal(d.ruta),desde,false,true);
+  if(d.sub&&d.sub.ruta){const t=document.createElement('track');t.kind='subtitles';t.label=d.sub.nombre||'Subtítulos';t.src=rutaLocal(d.sub.ruta);t.default=true;v.appendChild(t);t.track.mode='showing'}
   informe('');clearInterval(tick);tick=setInterval(()=>informe('/Progress',{EventName:'TimeUpdate'}),10000);return}
  const yo=actual={it,psid:uid(),ms:null,audio:null,modo:'abr',marcas:{},sig:null,subs:[],sub:-1};
  const [det,sig,seg]=await Promise.all([api(`/Users/${ses.user}/Items/${it.Id}?Fields=Chapters,MediaSources,Trickplay`).catch(()=>({})),it.Type==='Episode'?siguienteEp(it):null,

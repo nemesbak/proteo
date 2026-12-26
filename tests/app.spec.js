@@ -343,7 +343,7 @@ test('descargas (app de Android): baja en MP4 sin recodificar, se ve sin conexiÃ
   await expect(page.locator('#pTit')).toHaveText('Descargas');
   await expect(page.locator('#gDesc .apa')).toHaveCount(1);
   await page.locator('#gDesc button', { hasText: 'Ver' }).click();
-  await expect.poll(() => page.evaluate(() => v.src)).toContain('_capacitor_file_/datos/');
+  await expect.poll(() => page.evaluate(() => v.src)).toContain('/_proteo_/');
   await page.evaluate(() => cerrar());
   await expect(page.locator('#rep')).toBeHidden();
   await page.locator('#gDesc button', { hasText: 'Borrar' }).click();

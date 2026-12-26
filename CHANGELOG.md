@@ -2,6 +2,11 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado [semántico](https://semver.org/lang/es/).
 
+## [0.15.1] - 2026-12-26
+
+### Arreglado
+- En las películas descargadas no se podía adelantar ni atrasar bien. El servidor interno de Capacitor no salta a la posición pedida y con archivos de más de 2 GB calcula mal el tamaño. Ahora la app sirve sus descargas con peticiones por rangos completas.
+
 ## [0.15.0] - 2026-12-25
 
 ### Añadido

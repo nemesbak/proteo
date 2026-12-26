@@ -10,6 +10,8 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(DescargasPlugin.class);
         super.onCreate(savedInstanceState);
+        // descargas servidas con saltos de verdad (ver ClienteLocal)
+        bridge.setWebViewClient(new ClienteLocal(bridge));
         EdgeToEdge.enable(this);
     }
 }
