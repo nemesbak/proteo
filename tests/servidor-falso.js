@@ -17,6 +17,8 @@ function cartel(id, tipo) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${ancho}" height="${alto}"><defs><linearGradient id="g" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/>${tipo === 'Primary' ? `<text x="50%" y="88%" fill="#fff" font-family="sans-serif" font-size="38" font-weight="700" text-anchor="middle">${nombre}</text>` : ''}</svg>`;
 }
 
+let qcVeces = 0;
+
 /** Responde a una petición: devuelve { status, type, body } */
 export function responder(metodo, url, cuerpo, { jellyfin = false } = {}) {
   const p = url.pathname.replace(/^\/emby/, '');
@@ -30,6 +32,14 @@ export function responder(metodo, url, cuerpo, { jellyfin = false } = {}) {
   }
   if (p === '/Users/AuthenticateByName') {
     if (JSON.parse(cuerpo || '{}').Pw !== 'buena') return { status: 401 };
+    return json({ AccessToken: 'falso', User: { Id: 'u1', Name: 'Ana' } });
+  }
+  // Quick Connect: el código queda aprobado a la segunda consulta
+  if (p === '/QuickConnect/Enabled') return json(true);
+  if (p === '/QuickConnect/Initiate' && metodo === 'POST') { qcVeces = 0; return json({ Secret: 'sec', Code: '482913' }); }
+  if (p === '/QuickConnect/Connect') return json({ Secret: 'sec', Code: '482913', Authenticated: ++qcVeces >= 2 });
+  if (p === '/Users/AuthenticateWithQuickConnect' && metodo === 'POST') {
+    if (JSON.parse(cuerpo || '{}').Secret !== 'sec') return { status: 401 };
     return json({ AccessToken: 'falso', User: { Id: 'u1', Name: 'Ana' } });
   }
   if (p === '/Users/u1') return json({ Id: 'u1', Name: 'Ana', Policy: { IsAdministrator: true } });

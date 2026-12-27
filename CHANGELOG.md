@@ -2,6 +2,11 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado [semántico](https://semver.org/lang/es/).
 
+## [0.16.0] - 2026-12-27
+
+### Añadido
+- Entrar con código en Jellyfin (Quick Connect). La tele enseña seis cifras y se aprueban desde el móvil o el navegador donde ya tienes la sesión abierta. Así no hace falta escribir la contraseña con el mando. Emby no tiene esta función y lo avisa.
+
 ## [0.15.1] - 2026-12-26
 
 ### Arreglado

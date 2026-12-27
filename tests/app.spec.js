@@ -72,6 +72,26 @@ for (const jellyfin of [false, true]) {
   });
 }
 
+test('entrar con código (Quick Connect de Jellyfin) sin escribir contraseña', async ({ page }) => {
+  await montar(page, { jellyfin: true });
+  await page.goto('/');
+  await page.locator('#srv').fill(SRV);
+  await page.locator('#bCodigo').click();
+  await expect(page.locator('#qcCod')).toHaveText('482913');
+  await expect(page.locator('#app')).toBeVisible({ timeout: 15000 });
+  await page.reload();
+  await expect(page.locator('#app')).toBeVisible();
+});
+
+test('entrar con código en Emby explica que no existe', async ({ page }) => {
+  await montar(page, { jellyfin: false });
+  await page.goto('/');
+  await page.locator('#srv').fill(SRV);
+  await page.locator('#bCodigo').click();
+  await expect(page.locator('#err')).toContainText('Emby no tiene');
+  await expect(page.locator('#qc')).toBeHidden();
+});
+
 test('sin config.js la entrada pide la dirección del servidor', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#srvs')).toBeHidden();
