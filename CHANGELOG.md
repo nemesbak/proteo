@@ -2,6 +2,12 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado [semántico](https://semver.org/lang/es/).
 
+## [0.16.1] - 2026-12-27
+
+### Arreglado
+- En una tele 1080p el código de Quick Connect quedaba fuera de la pantalla. Ahora, mientras se ve el código, se ocultan el usuario y la contraseña, y aparece un botón para cancelar.
+- Cada APK salía firmado con una clave distinta, así que Android no dejaba instalar una versión encima de otra. A partir de esta versión todas llevan la misma firma. Quien tenga instalada una anterior tiene que desinstalarla una última vez.
+
 ## [0.16.0] - 2026-12-27
 
 ### Añadido

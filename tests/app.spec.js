@@ -78,6 +78,7 @@ test('entrar con código (Quick Connect de Jellyfin) sin escribir contraseña', 
   await page.locator('#srv').fill(SRV);
   await page.locator('#bCodigo').click();
   await expect(page.locator('#qcCod')).toHaveText('482913');
+  await expect(page.locator('#pwd')).toBeHidden();
   await expect(page.locator('#app')).toBeVisible({ timeout: 15000 });
   await page.reload();
   await expect(page.locator('#app')).toBeVisible();

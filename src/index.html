@@ -438,7 +438,7 @@ const ICO={play:S('M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6
  pc:S('M7 14H5v5h5v-2H7v-3Zm-2-4h2V7h3V5H5v5Zm12 7h-3v2h5v-5h-2v3ZM14 5v2h3v3h2V5h-5Z')};
 [['pcX','izq'],['volver','izq'],['atras','atras'],['alante','alante'],['bSig','sig'],['ajustes','ajustes'],['pip','pip'],['bTele','tele'],['etIco','tele'],['pc','pc'],['bBuscar','lupa'],['lupa','lupa']].forEach(([i,n])=>$(i).innerHTML=ICO[n]);
 $('hPlay').innerHTML=ICO.play+'<span>Reproducir</span>';$('hInfo').innerHTML=ICO.info+'Más información';
-const VERSION='0.16.0',CFG=window.PROTEO||{},SERVIDORES=CFG.servers||[];
+const VERSION='0.16.1',CFG=window.PROTEO||{},SERVIDORES=CFG.servers||[];
 const UA=navigator.userAgent,esIOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const APARATO=esIOS?'iPhone/iPad':/Android/.test(UA)?'Android':/Tizen|Web0S|webOS|SmartTV/i.test(UA)?'Smart TV':'Navegador';
 const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
@@ -494,18 +494,19 @@ $('fAcc').onsubmit=async e=>{e.preventDefault();$('err').textContent='';$('bEntr
  finally{$('bEntrar').disabled=false;$('bEntrar').classList.remove('carga')}};
 /* Quick Connect (Jellyfin): la tele enseña un código y se aprueba desde otro aparato, sin teclear contraseña */
 let qcVez=0;
-$('bCodigo').onclick=async()=>{const vez=++qcVez;$('err').textContent='';$('qc').hidden=true;
+const verCod=v=>{$('qc').hidden=!v;['usr','pwd','bEntrar'].forEach(i=>$(i).hidden=v);$('bCodigo').textContent=v?'Cancelar':'Entrar con código'};
+$('bCodigo').onclick=async()=>{const vez=++qcVez;if(!$('qc').hidden){verCod(false);return}$('err').textContent='';verCod(false);
  try{const u=$('srv').hidden?srvElegido:$('srv').value;const d=await detectar(u);if(!d)throw new Error('red');
   if(!d.jf)throw new Error('emby');EMBY=d.srv;JF=true;ses=null;
   const ok=await api('/QuickConnect/Enabled').catch(()=>false);if(ok===false)throw new Error('apagado');
-  const q=await api('/QuickConnect/Initiate',{method:'POST'});$('qcCod').textContent=q.Code;$('qc').hidden=false;
+  const q=await api('/QuickConnect/Initiate',{method:'POST'});$('qcCod').textContent=q.Code;verCod(true);
   const fin=Date.now()+5*60e3;
   while(vez===qcVez&&Date.now()<fin){await new Promise(r=>setTimeout(r,3000));if(vez!==qcVez||$('acceso').hidden)return;
    const e=await api('/QuickConnect/Connect?secret='+encodeURIComponent(q.Secret)).catch(()=>null);
    if(e&&e.Authenticated){const r=await api('/Users/AuthenticateWithQuickConnect',{method:'POST',body:JSON.stringify({Secret:q.Secret})});
-    ses={token:r.AccessToken,user:r.User.Id,nombre:r.User.Name,srv:d.srv,jf:true};guardarSes();localStorage.srvUlt=u;$('qc').hidden=true;arrancar();return}}
-  if(vez===qcVez){$('qc').hidden=true;$('err').textContent='El código ha caducado, pide otro'}}
- catch(x){if(vez!==qcVez)return;$('qc').hidden=true;$('err').textContent=x.message==='emby'?'Emby no tiene entrar con código: usa usuario y contraseña':x.message==='apagado'?'Quick Connect está desactivado en este servidor':'No se pudo conectar con el servidor'}};
+    ses={token:r.AccessToken,user:r.User.Id,nombre:r.User.Name,srv:d.srv,jf:true};guardarSes();localStorage.srvUlt=u;verCod(false);arrancar();return}}
+  if(vez===qcVez){verCod(false);$('err').textContent='El código ha caducado, pide otro'}}
+ catch(x){if(vez!==qcVez)return;verCod(false);$('err').textContent=x.message==='emby'?'Emby no tiene entrar con código: usa usuario y contraseña':x.message==='apagado'?'Quick Connect está desactivado en este servidor':'No se pudo conectar con el servidor'}};
 /* varias cuentas guardadas en este aparato */
 const cuentas=()=>JSON.parse(localStorage.cuentas||'[]');
 function guardarSes(){localStorage.ses=JSON.stringify(ses);const l=cuentas().filter(c=>!(c.user===ses.user&&c.srv===ses.srv));l.unshift(ses);localStorage.cuentas=JSON.stringify(l.slice(0,8))}

@@ -28,6 +28,11 @@ jobs:
           cache: gradle
       - run: npm ci
       - run: npx cap sync android
+      - name: Firma fija (si no, cada APK lleva una clave nueva y no se puede actualizar encima)
+        env:
+          FIRMA: ${{ secrets.FIRMA_DEBUG }}
+        run: |
+          if [ -n "$FIRMA" ]; then mkdir -p ~/.android && echo "$FIRMA" | base64 -d > ~/.android/debug.keystore; fi
       - run: ./gradlew assembleDebug --no-daemon
         working-directory: android
       - name: Nombre del archivo
