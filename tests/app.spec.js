@@ -323,8 +323,8 @@ test('aparatos y administración: mando a distancia, mensajes, escaneo y tareas'
   await expect.poll(() => pol.length).toBe(2);
   expect(pol[1]).toEqual({ IsDisabled: false });
   await expect.poll(() => posts.join('\n')).toContain('POST /ScheduledTasks/Running/t1');
-  expect(posts.join('\n')).toContain('POST /Sessions/s1/Message');
-  expect(posts.join('\n')).toContain('POST /Library/Refresh');
+  await expect.poll(() => posts.join('\n')).toContain('POST /Sessions/s1/Message');
+  await expect.poll(() => posts.join('\n')).toContain('POST /Library/Refresh');
   await page.screenshot({ path: 'test-results/admin.png', fullPage: true });
   await page.evaluate(() => ver('inicio'));
   await expect(page.locator('#gestion')).toBeHidden();
