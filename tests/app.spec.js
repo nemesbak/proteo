@@ -305,6 +305,10 @@ test('aparatos y administración: mando a distancia, mensajes, escaneo y tareas'
   await page.evaluate(() => ver('admin'));
   await expect(page.locator('#gSes .apa')).toHaveCount(2);
   await page.locator('#gSes .apa').first().locator('input').fill('Reinicio en 5 minutos');
+  // la lista se refresca sola: lo escrito (y el foco) tiene que seguir ahí
+  await page.evaluate(() => refrescaGest());
+  await expect(page.locator('#gSes .apa').first().locator('input')).toHaveValue('Reinicio en 5 minutos');
+  await expect(page.locator('#gSes .apa').first().locator('input')).toBeFocused();
   await page.locator('#gSes .apa').first().locator('button', { hasText: 'Enviar' }).click();
   await page.locator('#gLib button', { hasText: 'Buscar archivos nuevos' }).click();
   await page.locator('#gTar button', { hasText: 'Ejecutar' }).click();

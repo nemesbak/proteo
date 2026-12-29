@@ -438,7 +438,7 @@ const ICO={play:S('M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6
  pc:S('M7 14H5v5h5v-2H7v-3Zm-2-4h2V7h3V5H5v5Zm12 7h-3v2h5v-5h-2v3ZM14 5v2h3v3h2V5h-5Z')};
 [['pcX','izq'],['volver','izq'],['atras','atras'],['alante','alante'],['bSig','sig'],['ajustes','ajustes'],['pip','pip'],['bTele','tele'],['etIco','tele'],['pc','pc'],['bBuscar','lupa'],['lupa','lupa']].forEach(([i,n])=>$(i).innerHTML=ICO[n]);
 $('hPlay').innerHTML=ICO.play+'<span>Reproducir</span>';$('hInfo').innerHTML=ICO.info+'Más información';
-const VERSION='0.16.1',CFG=window.PROTEO||{},SERVIDORES=CFG.servers||[];
+const VERSION='0.16.2',CFG=window.PROTEO||{},SERVIDORES=CFG.servers||[];
 const UA=navigator.userAgent,esIOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const APARATO=esIOS?'iPhone/iPad':/Android/.test(UA)?'Android':/Tizen|Web0S|webOS|SmartTV/i.test(UA)?'Smart TV':'Navegador';
 const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
@@ -601,12 +601,19 @@ function tarjetaSesion(x,admin){const c=el('div','apa'),np=x.NowPlayingItem,ps=x
   c.append(acc)}else c.append(el('p',null,'Sin reproducir · '+fecha(x.LastActivityDate)));
  if(admin){const acc=el('div','acc'),inp=el('input');inp.placeholder='Mensaje para este aparato';inp.maxLength=200;
   const enviar=async()=>{const t=inp.value.trim();if(!t)return;await api(`/Sessions/${x.Id}/Message`,{method:'POST',body:JSON.stringify({Text:t,Header:'Mensaje',TimeoutMs:8000})});inp.value='';aviso('Mensaje enviado')};
-  inp.onkeydown=e=>{if(e.key==='Enter')enviar()};acc.append(inp,boton('Enviar',enviar));c.append(acc)}
+  inp.onkeydown=e=>{if(e.key==='Enter')enviar()};acc.append(inp,boton('Enviar',enviar));c.append(acc);c.msg=acc;c.dataset.id=x.Id}
  return c}
-async function refrescaGest(){const g=$('gestion');if(g.hidden||!g.dataset.vista)return;
- const admin=g.dataset.vista==='admin',todas=await api(admin?'/Sessions?ActiveWithinSeconds=900':`/Sessions?ControllableByUserId=${ses.user}&ActiveWithinSeconds=900`).catch(()=>null);if(!todas)return;
+async function refrescaGest(){const g=$('gestion'),v=g.dataset.vista;if(g.hidden||!v)return;
+ const admin=v==='admin',todas=await api(admin?'/Sessions?ActiveWithinSeconds=900':`/Sessions?ControllableByUserId=${ses.user}&ActiveWithinSeconds=900`).catch(()=>null);if(!todas||g.dataset.vista!==v)return;
  const yo=todas.filter(x=>x.DeviceId!==DEV&&(admin||x.UserId===ses.user)).sort((a,b)=>(b.NowPlayingItem?1:0)-(a.NowPlayingItem?1:0));
- const l=$('gSes');if(!l)return;l.replaceChildren(...yo.map(x=>tarjetaSesion(x,admin)));
+ const l=$('gSes');if(!l)return;
+ // se conserva la fila del mensaje de cada aparato: si no, el refresco borraría lo que se está escribiendo
+ const viejas=new Map([...l.children].filter(c=>c.msg).map(c=>[c.dataset.id,c])),foco=document.activeElement;
+ const cs=yo.map(x=>{const n=tarjetaSesion(x,admin),c=viejas.get(x.Id);if(!c||!n.msg)return n;
+  while(c.firstChild!==c.msg)c.firstChild.remove();n.msg.remove();c.prepend(...n.childNodes);return c});
+ [...l.children].forEach(c=>{if(!cs.includes(c))c.remove()});
+ cs.forEach((c,i)=>{if(l.children[i]!==c)l.insertBefore(c,l.children[i]||null)});
+ if(foco&&foco.isConnected&&l.contains(foco)&&document.activeElement!==foco)foco.focus({preventScroll:true});
  if(!yo.length)l.append(el('p','estado',admin?'No hay nadie conectado ahora mismo.':'No hay otros aparatos tuyos abiertos. Abre Emby, Jellyfin o Proteo en la tele y aparecerá aquí.'))}
 function pagGestion(vistaN,titulo,html){$('pTit').textContent=titulo;$('cajaBus').hidden=true;$('pVacio').textContent='';const g=$('gestion');g.dataset.vista=vistaN;g.innerHTML=html;
  refrescaGest();tGest=setInterval(()=>{if(!document.hidden)refrescaGest()},5000)}

@@ -2,6 +2,11 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado [semántico](https://semver.org/lang/es/).
 
+## [0.16.2] - 2026-12-29
+
+### Arreglado
+- En «Administrar servidor», la lista de aparatos se refresca cada pocos segundos y borraba el mensaje que se estaba escribiendo. Ahora se conservan el texto y el cursor.
+
 ## [0.16.1] - 2026-12-27
 
 ### Arreglado
